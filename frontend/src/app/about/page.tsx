@@ -23,22 +23,22 @@ export const metadata: Metadata = {
     "Higsfield is an all-in-one AI media generation platform built to make premium content creation affordable, fast, and accessible for creators and brands.",
   keywords:
     "what is Higsfield, AI media generation platform, AI influencer creator, AI UGC generator, AI video generator, affordable AI content creation, all in one AI creator platform, AI content platform for brands, Akash Rana",
-  alternates: { canonical: "https://www.eromify.in/about" },
+  alternates: { canonical: "https://higsfield.in/about" },
   openGraph: {
     title: "About Higsfield — The All-in-One AI Media Platform",
     description:
       "Build consistent AI characters, generate cinematic videos, create premium AI images, and scale content production.",
-    url: "https://www.eromify.in/about",
+    url: "https://higsfield.in/about",
     siteName: "Higsfield",
     type: "website",
-    images: [{ url: "https://fanique.in/higsfield.png", width: 512, height: 512, alt: "Higsfield — AI Media Platform" }],
+    images: [{ url: "https://higsfield.in/higsfield.png", width: 512, height: 512, alt: "Higsfield — AI Media Platform" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "About Higsfield — AI Media Generation Platform",
     description:
       "Create stunning AI influencers, cinematic videos, and high-quality digital content in seconds.",
-    images: ["https://fanique.in/higsfield.png"],
+    images: ["https://higsfield.in/higsfield.png"],
   },
 };
 
@@ -50,7 +50,7 @@ const faqSchema = {
   "@type": "FAQPage",
   "name": "About Higsfield – Frequently Asked Questions",
   "description": "Frequently asked questions about Higsfield, the all-in-one AI media generation platform.",
-  "url": "https://www.eromify.in/about",
+  "url": "https://higsfield.in/about",
   mainEntity: [
     {
       "@type": "Question",
@@ -91,7 +91,7 @@ const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "Higsfield",
-  url: "https://www.eromify.in",
+  url: "https://higsfield.in",
   description:
     "Higsfield is an all-in-one AI media generation platform for creators and brands.",
   founder: {

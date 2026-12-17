@@ -8,13 +8,13 @@ export const metadata: Metadata = {
   description:
     "Explore comprehensive guides, tool comparisons, and tutorials on AI influencer creation, AI video generation, face swapping, and media production with Higsfield.",
   alternates: {
-    canonical: "https://fanique.in/guides",
+    canonical: "https://higsfield.in/guides",
   },
   openGraph: {
     title: "AI Creator Guides & Comparisons | Higsfield",
     description:
       "Explore comprehensive guides, tool comparisons, and tutorials on AI influencer creation and media production with Higsfield.",
-    url: "https://fanique.in/guides",
+    url: "https://higsfield.in/guides",
     siteName: "Higsfield",
     type: "website",
   },

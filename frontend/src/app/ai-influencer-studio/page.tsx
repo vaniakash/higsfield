@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import ExploreClient from "@/components/tools/ExploreClient";
 
-const BASE = "https://www.eromify.in";
+const BASE = "https://higsfield.in";
 
 export const metadata: Metadata = {
   title: "AI Influencer Studio — Browse & Create AI Influencers | Higsfield",
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "https://fanique.in/higsfield.png",
+        url: "https://higsfield.in/higsfield.png",
         width: 512,
         height: 512,
         alt: "Higsfield AI Influencer Studio",
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     title: "AI Influencer Studio | Higsfield",
     description:
       "Browse and create photorealistic AI influencers. No limits, no watermarks.",
-    images: ["https://fanique.in/higsfield.png"],
+    images: ["https://higsfield.in/higsfield.png"],
   },
 };
 

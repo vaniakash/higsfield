@@ -9,12 +9,12 @@ import Script from "next/script";
 
 const inter = Inter({ subsets: ["latin"] });
 
-const BASE = "https://fanique.in";
+const BASE = "https://higsfield.in";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE),
   alternates: {
-    canonical: BASE,
+    canonical: "./",
   },
   robots: {
     index: true,
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   description:
     "Higsfield is the #1 AI Influencer Generator. Create photorealistic AI models, cinematic AI videos, and consistent virtual influencers in seconds. Start free.",
   keywords:
-    "Higsfield, fanique.in, AI influencer generator, create AI influencer, AI model generator, virtual influencer creator, AI image generation, AI video generation, AI media platform, AI UGC generator, consistent AI character, digital avatar creator, AI content creation, Akash Rana",
+    "Higsfield, higsfield.in, AI influencer generator, create AI influencer, AI model generator, virtual influencer creator, AI image generation, AI video generation, AI media platform, AI UGC generator, consistent AI character, digital avatar creator, AI content creation, Akash Rana",
   icons: {
     icon: [
       { url: "/favicon.ico" },
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
       "Create photorealistic AI influencers, cinematic videos, and premium AI images in seconds. The all-in-one AI media platform for creators and brands.",
     siteName: "Higsfield",
     type: "website",
-    url: BASE,
+    url: "./",
     images: [{ url: `${BASE}/higsfield.png`, width: 512, height: 512, alt: "Higsfield — AI Influencer Generator" }],
   },
   twitter: {

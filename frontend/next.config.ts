@@ -20,9 +20,15 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // Primary domain: fanique.in
+  // Primary domain: higsfield.in
   async redirects() {
     return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www\\.higsfield\\.in" }],
+        destination: "https://higsfield.in/:path*",
+        permanent: true,
+      },
       {
         source: "/auth/login",
         destination: "/login",
@@ -70,11 +76,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/(.*)",
+        source: "/:section(admin|dashboard|account|api|login|blocked|payment-failed|payment-success)/:path*",
         headers: [
           {
             key: "X-Robots-Tag",
-            value: "index, follow",
+            value: "noindex, nofollow",
           },
         ],
       },

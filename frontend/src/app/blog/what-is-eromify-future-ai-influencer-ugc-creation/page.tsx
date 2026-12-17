@@ -109,13 +109,13 @@ export default function WhatIsEromifyBlogPost() {
     publisher: {
       "@type": "Organization",
       name: "Higsfield",
-      url: "https://www.eromify.in",
+      url: "https://higsfield.in",
     },
     datePublished: "2026-05-03",
     dateModified: "2026-05-03",
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": "https://www.eromify.in/blog/what-is-eromify-future-ai-influencer-ugc-creation",
+      "@id": "https://higsfield.in/blog/what-is-eromify-future-ai-influencer-ugc-creation",
     },
     keywords:
       "Higsfield, AI influencer creator, UGC creation, AI media generation, AI image generator, AI video generator, virtual influencer platform",

@@ -54,13 +54,13 @@ export default function AIFutureBlogPost() {
     publisher: {
       "@type": "Organization",
       name: "Higsfield",
-      url: "https://www.eromify.in",
+      url: "https://higsfield.in",
     },
     datePublished: "2026-03-15",
     dateModified: "2026-03-15",
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": "https://www.eromify.in/blog/future-of-ai-software-development",
+      "@id": "https://higsfield.in/blog/future-of-ai-software-development",
     },
     keywords: "AI, software development, LLMs, engineering, coding assistants",
     articleSection: "AI & Technology",

@@ -33,18 +33,18 @@ export const metadata: Metadata = {
   keywords:
     "AI image studio, text to image, AI portraits, digital illustration, AI art styles, Higsfield",
   alternates: {
-    canonical: "https://fanique.in/ai-image-studio",
+    canonical: "https://higsfield.in/ai-image-studio",
   },
   openGraph: {
     title: "AI Image Studio – Create Images from Text | Higsfield",
     description:
       "Create AI-generated images with Higsfield. Explore creative styles, customize prompts, and generate original visuals with flexible image-generation options.",
-    url: "https://fanique.in/ai-image-studio",
+    url: "https://higsfield.in/ai-image-studio",
     siteName: "Higsfield",
     type: "website",
     images: [
       {
-        url: "https://fanique.in/image7.webp",
+        url: "https://higsfield.in/image7.webp",
         width: 1462,
         height: 1076,
         alt: "AI Image Studio",
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     title: "AI Image Studio – Create Images from Text | Higsfield",
     description:
       "Create AI-generated images with Higsfield. Explore creative styles, customize prompts, and generate original visuals with flexible image-generation options.",
-    images: ["https://fanique.in/image7.webp"],
+    images: ["https://higsfield.in/image7.webp"],
   },
 };
 
@@ -775,10 +775,10 @@ export default function ImageStudioPage() {
             "@graph": [
               {
                 "@type": "WebApplication",
-                "@id": "https://fanique.in/ai-image-studio#app",
+                "@id": "https://higsfield.in/ai-image-studio#app",
                 "name": "AI Image Studio",
                 "alternateName": "AI Image Generator",
-                "url": "https://fanique.in/ai-image-studio",
+                "url": "https://higsfield.in/ai-image-studio",
                 "applicationCategory": "MultimediaApplication",
                 "operatingSystem": "All",
                 "offers": {
@@ -799,31 +799,31 @@ export default function ImageStudioPage() {
               },
               {
                 "@type": "BreadcrumbList",
-                "@id": "https://fanique.in/ai-image-studio#breadcrumb",
+                "@id": "https://higsfield.in/ai-image-studio#breadcrumb",
                 "itemListElement": [
                   {
                     "@type": "ListItem",
                     "position": 1,
                     "name": "Home",
-                    "item": "https://fanique.in/"
+                    "item": "https://higsfield.in/"
                   },
                   {
                     "@type": "ListItem",
                     "position": 2,
                     "name": "Creator Tools",
-                    "item": "https://fanique.in/tools/creator"
+                    "item": "https://higsfield.in/tools/creator"
                   },
                   {
                     "@type": "ListItem",
                     "position": 3,
                     "name": "AI Image Generator",
-                    "item": "https://fanique.in/ai-image-studio"
+                    "item": "https://higsfield.in/ai-image-studio"
                   }
                 ]
               },
               {
                 "@type": "FAQPage",
-                "@id": "https://fanique.in/ai-image-studio#faq",
+                "@id": "https://higsfield.in/ai-image-studio#faq",
                 "mainEntity": FAQ_ITEMS.map((item) => ({
                   "@type": "Question",
                   "name": item.q,

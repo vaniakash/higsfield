@@ -12,7 +12,7 @@ export const metadata: Metadata = {
       "The most powerful AI image generator powered by FLUX 2 Pro. Create cinematic portraits, fantasy landscapes, and photorealistic visuals in seconds.",
     siteName: "Higsfield",
     type: "website",
-    url: "https://fanique.in/eros",
+    url: "https://higsfield.in/eros",
   },
 };
 

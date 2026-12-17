@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { Suspense } from "react";
 import FaceSwapClient from "@/components/tools/FaceSwapClient";
 
-const BASE = "https://fanique.in";
+const BASE = "https://higsfield.in";
 const PAGE_URL = `${BASE}/tools/creator/face-swap`;
 const OG_IMAGE = `${BASE}/face_swap/Hero.webp`;
 

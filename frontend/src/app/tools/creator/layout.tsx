@@ -10,13 +10,13 @@ export const metadata: Metadata = {
     "ai image editor",
     "ai style transfer",
     "virtual influencer creator",
-    "fanique creator dashboard",
+    "Higsfield creator dashboard",
     "generate ai models"
   ].join(", "),
   openGraph: {
     title: "AI Creator Toolkit & Influencer Hub | Higsfield",
     description: "Access Higsfield's premium suite of AI creator tools. Generate stunning high-res images, use AI style transfer, and build consistent AI influencers.",
-    url: "/tools/creator",
+    url: "./",
     type: "website",
   },
   twitter: {
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     description: "Access Higsfield's premium suite of AI creator tools. Generate stunning high-res images, use AI style transfer, and build consistent AI influencers.",
   },
   alternates: {
-    canonical: "https://fanique.in/tools/creator",
+    canonical: "./",
   }
 };
 

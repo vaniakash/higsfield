@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Footer } from "@/components/footer/Footer";
 import { CheckCircle2, ArrowRight, Zap, Star } from "lucide-react";
 
-const BASE = "https://www.eromify.in";
+const BASE = "https://higsfield.in";
 
 export const metadata: Metadata = {
   title: "Free AI Influencer Generator — Create Virtual Influencers Free | Higsfield",
@@ -18,13 +18,13 @@ export const metadata: Metadata = {
     url: `${BASE}/free-ai-influencer-generator`,
     siteName: "Higsfield",
     type: "website",
-    images: [{ url: "https://fanique.in/higsfield.png", width: 512, height: 512, alt: "Free AI Influencer Generator" }],
+    images: [{ url: "https://higsfield.in/higsfield.png", width: 512, height: 512, alt: "Free AI Influencer Generator" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Free AI Influencer Generator | Higsfield",
     description: "Create photorealistic AI influencers free. No card. No watermarks.",
-    images: ["https://fanique.in/higsfield.png"],
+    images: ["https://higsfield.in/higsfield.png"],
   },
 };
 
@@ -135,8 +135,8 @@ const articleSchema = {
   datePublished: "2026-01-01",
   dateModified: new Date().toISOString().split("T")[0],
   author: { "@type": "Person", name: "Akash Rana" },
-  publisher: { "@type": "Organization", name: "Higsfield", logo: { "@type": "ImageObject", url: "https://fanique.in/higsfield.png" } },
-  image: "https://fanique.in/higsfield.png",
+  publisher: { "@type": "Organization", name: "Higsfield", logo: { "@type": "ImageObject", url: "https://higsfield.in/higsfield.png" } },
+  image: "https://higsfield.in/higsfield.png",
   mainEntityOfPage: `${BASE}/free-ai-influencer-generator`,
 };
 

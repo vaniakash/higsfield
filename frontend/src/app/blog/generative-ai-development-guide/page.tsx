@@ -70,13 +70,13 @@ export default function GenAIGuideBlogPost() {
     publisher: {
       "@type": "Organization",
       name: "Higsfield",
-      url: "https://www.eromify.in",
+      url: "https://higsfield.in",
     },
     datePublished: "2026-04-12",
     dateModified: "2026-04-12",
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": "https://www.eromify.in/blog/generative-ai-development-guide",
+      "@id": "https://higsfield.in/blog/generative-ai-development-guide",
     },
     keywords: "Generative AI, GenAI development, AI development guide, LLMs, prompt engineering, RAG",
     articleSection: "AI & Technology",

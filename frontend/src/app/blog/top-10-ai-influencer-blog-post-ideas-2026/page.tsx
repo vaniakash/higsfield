@@ -177,18 +177,18 @@ export default function TopAiInfluencerBlogIdeasPage() {
     publisher: {
       "@type": "Organization",
       name: "Higsfield",
-      url: "https://www.eromify.in",
+      url: "https://higsfield.in",
       logo: {
         "@type": "ImageObject",
-        url: "https://fanique.in/higsfield.png",
+        url: "https://higsfield.in/higsfield.png",
       },
     },
-    image: "https://www.eromify.in/influencer.webp",
+    image: "https://higsfield.in/influencer.webp",
     datePublished: "2026-05-03",
     dateModified: "2026-05-03",
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://www.eromify.in${pageUrl}`,
+      "@id": `https://higsfield.in${pageUrl}`,
     },
     articleSection: "AI Influencer Marketing",
     keywords:
@@ -199,13 +199,13 @@ export default function TopAiInfluencerBlogIdeasPage() {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://www.eromify.in" },
-      { "@type": "ListItem", position: 2, name: "Blog", item: "https://www.eromify.in/blog" },
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://higsfield.in" },
+      { "@type": "ListItem", position: 2, name: "Blog", item: "https://higsfield.in/blog" },
       {
         "@type": "ListItem",
         position: 3,
         name: "Top 10 AI Influencer Blog Post Ideas for 2026",
-        item: `https://www.eromify.in${pageUrl}`,
+        item: `https://higsfield.in${pageUrl}`,
       },
     ],
   };

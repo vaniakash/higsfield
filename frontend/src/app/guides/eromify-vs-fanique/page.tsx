@@ -24,7 +24,7 @@ import {
   Sparkle,
 } from "lucide-react";
 
-const BASE = "https://fanique.in";
+const BASE = "https://higsfield.in";
 const PAGE_PATH = "/guides/eromify-vs-fanique";
 const PAGE_URL = `${BASE}${PAGE_PATH}`;
 const OG_IMAGE = `${BASE}/influencer.webp`;

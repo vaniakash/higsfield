@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Footer } from "@/components/footer/Footer";
 import { CheckCircle2, XCircle, ArrowRight, Star, Zap, Shield, Crown } from "lucide-react";
 
-const BASE = "https://www.eromify.in";
+const BASE = "https://higsfield.in";
 
 export const metadata: Metadata = {
   title: "Best Eromify Alternative in 2026 — Why Higsfield is the Top Choice",
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     url: `${BASE}/blog/eromify-alternative`,
     siteName: "Higsfield",
     type: "article",
-    images: [{ url: "https://fanique.in/higsfield.png", width: 512, height: 512, alt: "Eromify Alternative Comparison" }],
+    images: [{ url: "https://higsfield.in/higsfield.png", width: 512, height: 512, alt: "Eromify Alternative Comparison" }],
   },
 };
 
@@ -121,9 +121,9 @@ const blogPostingSchema = {
   publisher: {
     "@type": "Organization",
     name: "Higsfield",
-    logo: { "@type": "ImageObject", url: "https://fanique.in/higsfield.png" },
+    logo: { "@type": "ImageObject", url: "https://higsfield.in/higsfield.png" },
   },
-  image: "https://fanique.in/higsfield.png",
+  image: "https://higsfield.in/higsfield.png",
   mainEntityOfPage: { "@type": "WebPage", "@id": `${BASE}/blog/eromify-alternative` },
   keywords: "eromify alternative, AI influencer generator, eromify vs zencreator, free AI influencer",
   articleSection: "AI Tools Comparison",
