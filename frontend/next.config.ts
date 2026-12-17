@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  turbopack: { root: process.cwd() },
+  ...(process.env.VERCEL ? {} : { turbopack: { root: process.cwd() } }),
   serverExternalPackages: ["sharp", "mammoth", "cloudinary"],
   images: {
     formats: ["image/webp"],

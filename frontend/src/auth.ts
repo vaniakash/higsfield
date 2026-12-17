@@ -3,12 +3,11 @@ import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import { MongoDBAdapter } from "@auth/mongodb-adapter";
 import { MongoClient, ServerApiVersion } from "mongodb";
-import { connectDB } from "@/lib/db";
+import { connectDB, getMongoUri } from "@/lib/db";
 import { User } from "@/models/User";
 import bcrypt from "bcryptjs";
 import { authConfig } from "./auth.config";
 // ── MongoDB client for adapter ────────────────────────────────────────────────
-const uri = process.env.MONGODB_URI as string;
 const options = {
   serverApi: {
     version: ServerApiVersion.v1,
@@ -17,27 +16,18 @@ const options = {
   },
 };
 
-let client;
-let clientPromise: Promise<MongoClient>;
+const mongoCache = globalThis as typeof globalThis & {
+  _authMongoClient?: MongoClient;
+};
 
-if (process.env.NODE_ENV === "development") {
-  const globalWithMongo = global as typeof globalThis & {
-    _mongoClientPromise?: Promise<MongoClient>;
-  };
-  if (!globalWithMongo._mongoClientPromise) {
-    client = new MongoClient(uri, options);
-    globalWithMongo._mongoClientPromise = client.connect();
-  }
-  clientPromise = globalWithMongo._mongoClientPromise;
-} else {
-  client = new MongoClient(uri, options);
-  clientPromise = client.connect();
+function getAuthClient(): MongoClient {
+  return mongoCache._authMongoClient ??= new MongoClient(getMongoUri(), options);
 }
 
 // ── NextAuth config ───────────────────────────────────────────────────────────
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
-  adapter: MongoDBAdapter(clientPromise),
+  adapter: MongoDBAdapter(getAuthClient),
   providers: [
     Google({
       clientId: process.env.GOOGLE_CLIENT_ID,
