@@ -1,0 +1,47 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Node
+node_modules/
+npm-debug.log*
+package-lock.json
+
+# Next.js
+.next/
+out/
+
+# Build artifacts
+tsconfig.tsbuildinfo
+*.tsbuildinfo
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+
+# Editor
+.vscode/
+.idea/
+
+# Local project credential documentation
+PROJECT_SETUP.md
+PROJECT_CREDENTIALS.md
+
+# Local previews and one-off scripts with private credentials
+/output/
+/upload-modie.js
+/frontend/test-fal.js
+/frontend/scratch/
+
+# Keep local videos out of GitHub
+*.[mM][pP]4
+*.[mM][oO][vV]
+*.webm
+*.m4v
+*.avi
+*.mkv
