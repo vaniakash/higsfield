@@ -1,4 +1,4 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
   const baseUrl = 'https://higsfield.in';
@@ -7,20 +7,15 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: [
-          '/',
-          '/_next/static/',
-          '/_next/image/',
-          '/api/auth/',
-        ],
+        allow: '/',
         disallow: [
-          '/api/payment/',
-          '/api/admin/',
-          '/api/user/',
-          '/api/generate-image',
           '/admin/',
           '/dashboard/',
           '/account/',
+          '/api/admin/',
+          '/api/payment/',
+          '/api/user/',
+          '/api/generate-image',
           '/payment-failed/',
           '/payment-success/',
           '/blocked/',
