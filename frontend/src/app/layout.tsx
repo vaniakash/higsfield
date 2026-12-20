@@ -5,7 +5,6 @@ import { Navbar } from "@/components/navbar/Navbar";
 import { Sidebar } from "@/components/sidebar/Sidebar";
 import { SessionProvider } from "@/components/providers/SessionProvider";
 import { LayoutWrapper } from "@/components/layout/LayoutWrapper";
-import Script from "next/script";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -165,26 +164,24 @@ export default function RootLayout({
       <head>
         <script
           async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-NWDLWVNX"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+            `,
+          }}
+        />
+        <script
+          async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4692600238249678"
           crossOrigin="anonymous"
         />
       </head>
       <body className={inter.className} suppressHydrationWarning>
-        {/* External Scripts via next/script */}
-        <Script
-          id="gtag-script"
-          async
-          src="https://www.googletagmanager.com/gtag/js?id=G-KLT8K1QBQM"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-KLT8K1QBQM');
-          `}
-        </Script>
         {/* Global structured data on every page */}
         <script
           type="application/ld+json"
