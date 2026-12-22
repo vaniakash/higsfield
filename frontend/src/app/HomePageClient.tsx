@@ -4,10 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Plus, Video, WandSparkles, UserRound, Clapperboard, Tag } from "lucide-react";
 import { HigsfieldLogo } from "@/components/HigsfieldLogo";
 import { useAnalytics } from "@/lib/useAnalytics";
-import { HomeHeader } from "./HomeHeader";
+import { McpNavbar } from "@/components/mcp/McpNavbar";
 import { HomeHero, ModelBar } from "./HomeHero";
 import styles from "./home.module.css";
 
@@ -50,13 +50,22 @@ const tools = [
   },
 ];
 
+const shortcuts = [
+  { name: "Kling Video", text: "Animate a still image", href: tools[1].href, icon: Video },
+  { name: "GPT Image", text: "Create images from prompts", href: "/tools/creator/gpt-image", logo: "/model_logo/gpt.png" },
+  { name: "AI Image Editor", text: "Retouch and restyle photos", href: tools[3].href, icon: WandSparkles },
+  { name: "Motion Control", text: "Copy motion from a video", href: tools[4].href, icon: Clapperboard },
+  { name: "Higsfield MCP for Claude", text: "Create directly inside Claude", href: "/mcp?client=claude", logo: "/claude-color.webp" },
+  { name: "AI Influencer", text: "Design a consistent character", href: tools[2].href, icon: UserRound },
+];
+
 const questions = [
   ["What can I make with Higsfield?", "You can design virtual influencers, create photos from text, edit your own images, and animate them as short videos. Start in the creator studio to choose a tool."],
   ["How do I keep a character consistent?", "Save your character as an avatar and use the same reference photos across shoots. Then change the outfit, location, or lighting in your prompt."],
   ["Can I turn a photo into a video?", "Yes. Open the AI Video Generator, upload your photo, and describe how you want the subject or camera to move. For a specific movement, use Motion Control with a reference clip."],
   ["Which AI model should I use?", "Try GPT Image or Seedream for still images, FLUX for detailed portraits, and Kling to animate an image. The image generator lets you switch models and compare results."],
   ["How do credits work?", "Generations use credits based on the tool and model you choose. You can check your balance in the account menu and compare the available credit packages on the pricing page."],
-  ["Where can I find my creations?", "Sign in and open My Gallery from the Resources menu to revisit your saved work."],
+  ["Where can I find my creations?", "Sign in and open My Gallery from the More menu to revisit your saved work."],
 ];
 
 const footerGroups = [
@@ -89,7 +98,7 @@ function HomeFooter() {
       <div className={styles.content}>
         <div className={styles.footerGrid}>
           <div>
-            <Link href="/"><HigsfieldLogo className="w-36" /></Link>
+            <Link href="/"><HigsfieldLogo className="w-36 invert" /></Link>
             <p className="mt-4 max-w-52">One studio for AI images, videos, and virtual creators.</p>
           </div>
           {footerGroups.map(([label, links]) => (
@@ -99,7 +108,7 @@ function HomeFooter() {
             </div>
           ))}
         </div>
-        <p className="border-t border-black/10 py-6">© {new Date().getFullYear()} Higsfield. All rights reserved.</p>
+        <p className="border-t border-white/10 py-6">© {new Date().getFullYear()} Higsfield. All rights reserved.</p>
       </div>
     </footer>
   );
@@ -123,10 +132,27 @@ export default function HomePage() {
 
   return (
     <div className={styles.home}>
-      <HomeHeader credits={plan?.credits} />
+      <McpNavbar />
       <main>
-        <HomeHero onStart={() => trackEvent("cta_click", "start_creating")} />
-        <ModelBar />
+        <HomeHero onStart={() => trackEvent("cta_click", "watch_reel")} />
+        <section className={styles.discovery} aria-label="Plans and featured tools">
+          <Link className={styles.deal} href="/pricing" onClick={() => trackEvent("cta_click", "pricing_offer")}>
+            <span><Tag size={13} fill="currentColor"/> Special offer</span>
+            <h2>50% off <strong>AI image &amp; video</strong>credit packs</h2>
+            <p>One-time payments. Credits never expire.</p>
+            <b>View plans from ₹249</b>
+          </Link>
+          <div className={styles.shortcuts}>
+            {shortcuts.map(({name, text, href, icon: Icon, logo}) => (
+              <Link key={href} href={href} onClick={() => trackEvent("cta_click", name)}>
+                <span>{Icon ? <Icon size={19}/> : <Image src={logo} width={19} height={19} alt=""/>}</span>
+                <small>New</small>
+                <h3>{name}</h3>
+                <p>{text}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
         <div className={styles.content}>
           <section className={styles.tools} id="tools">
             <div className={styles.sectionTitle}>
@@ -190,9 +216,10 @@ export default function HomePage() {
             }) }} />
           </section>
         </div>
+        <ModelBar />
         <section className={styles.outro}>
           <h2>What will you create?</h2>
-          <Link href="/tools/creator" className={styles.start}>Start creating <ArrowRight size={19} /></Link>
+          <Link href="/tools/creator" className={styles.start} onClick={() => trackEvent("cta_click", "start_creating")}>Start creating <ArrowRight size={19} /></Link>
         </section>
       </main>
       <HomeFooter />

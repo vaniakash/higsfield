@@ -1,15 +1,17 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, ChevronLeft, ChevronRight, Play, X } from "lucide-react";
+
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import styles from "./home.module.css";
 
-const scenes = [
-  { name: "Neon portrait", image: "/home/afterglow.webp" },
-  { name: "Deep sea", image: "/image6.webp" },
-  { name: "Desert winds", image: "/featured/featuredf.webp" },
+const showcases = [
+  ["Higsfield · AI influencer studio", "/home/afterglow.webp"],
+  ["Image to video with Kling", "/home/video.webp"],
+  ["Higsfield · Character portraits", "/home/influencer.webp"],
+  ["Creative motion studies", "/image6.webp"],
+  ["Higsfield · Cinematic video", "/featured/featuredf.webp"],
 ];
 
 const reels = [
@@ -20,21 +22,50 @@ const reels = [
   "/video/572d0a015aed411c987f968d771aa470.mp4",
 ];
 
-function Showcase() {
+export function HomeHero({ onStart }: { onStart: () => void }) {
+  const row = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState<number | null>(null);
   function step(by: number) {
     setIndex(i => ((i ?? 0) + by + reels.length) % reels.length);
   }
 
+  useEffect(() => {
+    const videos = row.current?.querySelectorAll("video");
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const video = entry.target as HTMLVideoElement;
+        if (entry.isIntersecting && index === null && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          void video.play().catch(() => {});
+        } else video.pause();
+      }
+    }, { threshold: 0.2 });
+    videos?.forEach(video => observer.observe(video));
+    return () => observer.disconnect();
+  }, [index]);
+
+  function slide(direction: number) {
+    const width = row.current?.firstElementChild?.clientWidth ?? 0;
+    row.current?.scrollBy({ left: direction * (width + 20), behavior: "smooth" });
+  }
+
   return (
-    <>
-      <button className={styles.play} onClick={() => {
-        setIndex(0);
-        dialog.current?.showModal();
-      }}>
-        <span><Play size={15} fill="white" /></span> Watch reel
-      </button>
+    <section className={styles.showcase} aria-label="Featured videos">
+      <h1 className="sr-only">Higsfield AI image, video and influencer studio</h1>
+      <div className={styles.rail} ref={row}>
+        {showcases.map(([title, poster], i) => (
+          <button key={title} onClick={() => {
+            setIndex(i);
+            dialog.current?.showModal();
+            onStart();
+          }}>
+            <video src={reels[i]} poster={poster} muted playsInline loop preload="none" aria-hidden="true" />
+            <span>{title}</span>
+          </button>
+        ))}
+      </div>
+      <button className={styles.prev} aria-label="Scroll featured videos left" onClick={() => slide(-1)}><ChevronLeft/></button>
+      <button className={styles.next} aria-label="Scroll featured videos right" onClick={() => slide(1)}><ChevronRight/></button>
       <dialog ref={dialog} className={styles.player} aria-label="Higsfield video showcase"
         onClose={() => setIndex(null)} onClick={e => {
           if (e.target === dialog.current) dialog.current.close();
@@ -52,38 +83,6 @@ function Showcase() {
           </div>
         )}
       </dialog>
-    </>
-  );
-}
-
-export function HomeHero({ onStart }: { onStart: () => void }) {
-  const [scene, setScene] = useState(0);
-  return (
-    <section className={styles.hero} aria-label="Higsfield creative studio" data-scene={scene}>
-      <div className={styles.art}>
-        <Image key={scene} src={scenes[scene].image} alt="" fill priority unoptimized />
-      </div>
-      <div className={styles.heroCopy}>
-        <Link className={styles.announcement} href="/ai-image-studio">
-          <span>New</span> AI Image Studio <ArrowRight size={16} />
-        </Link>
-        <h1>Your AI Content<br />Creation Studio</h1>
-        <p>Design AI influencers, generate images, and turn a single photo into a cinematic video.</p>
-        <div className={styles.ctas}>
-          <Link href="/tools/creator" className={styles.start} onClick={onStart}>
-            Start creating <ArrowRight size={19} />
-          </Link>
-          <Showcase />
-        </div>
-      </div>
-      <div className={styles.thumbnails} role="group" aria-label="Choose hero artwork">
-        {scenes.map(({ name, image }, i) => (
-          <button key={name} aria-label={name} aria-pressed={scene === i}
-            onClick={() => setScene(i)}>
-            <Image src={image} alt="" width={140} height={94} />
-          </button>
-        ))}
-      </div>
     </section>
   );
 }

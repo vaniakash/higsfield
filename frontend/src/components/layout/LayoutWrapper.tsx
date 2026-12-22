@@ -7,13 +7,23 @@ import { Sidebar } from "@/components/sidebar/Sidebar";
 import { HelpFAB } from "@/components/ui/HelpFAB";
 import { X } from "lucide-react";
 import { HomeHeader } from "@/app/HomeHeader";
+import { McpNavbar } from "@/components/mcp/McpNavbar";
 
 export function LayoutWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [showPromoBanner, setShowPromoBanner] = useState(true);
 
-  if (pathname === "/" || pathname.startsWith("/admin")) {
+  if (pathname === "/tools/creator/motion-control" || pathname === "/" || pathname.startsWith("/admin")) {
     return <>{children}</>;
+  }
+
+  if (pathname === "/pricing" || pathname === "/mcp" || pathname.startsWith("/mcp/")) {
+    return (
+      <div className="min-h-screen bg-[#000000] text-white">
+        <McpNavbar />
+        <main>{children}</main>
+      </div>
+    );
   }
 
   if (pathname === "/tools/creator" || pathname.startsWith("/tools/creator/")) {

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/navbar/Navbar";
-import { Sidebar } from "@/components/sidebar/Sidebar";
 import { SessionProvider } from "@/components/providers/SessionProvider";
 import { LayoutWrapper } from "@/components/layout/LayoutWrapper";
 
@@ -160,27 +159,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <script
-          async
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-NWDLWVNX"
-        />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-            `,
-          }}
-        />
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4692600238249678"
-          crossOrigin="anonymous"
-        />
-      </head>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className={inter.className} suppressHydrationWarning>
         {/* Global structured data on every page */}
         <script
@@ -204,6 +183,25 @@ export default function RootLayout({
             {children}
           </LayoutWrapper>
         </SessionProvider>
+        {/* AdSense inserts additional scripts. Keep those out of the initial React tree. */}
+        {process.env.NODE_ENV === "production" && (
+          <>
+            <Script id="google-data-layer" strategy="afterInteractive">{`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+            `}</Script>
+            <Script
+              strategy="afterInteractive"
+              src="https://www.googletagmanager.com/gtm.js?id=GTM-NWDLWVNX"
+            />
+            <Script
+              strategy="lazyOnload"
+              src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4692600238249678"
+              crossOrigin="anonymous"
+            />
+          </>
+        )}
       </body>
     </html>
   );
