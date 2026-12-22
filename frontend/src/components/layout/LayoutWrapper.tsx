@@ -13,7 +13,14 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [showPromoBanner, setShowPromoBanner] = useState(true);
 
-  if (pathname === "/tools/creator/motion-control" || pathname === "/" || pathname.startsWith("/admin")) {
+  if (
+    pathname === "/login" ||
+    pathname.startsWith("/login/") ||
+    pathname === "/auth/login" ||
+    pathname === "/tools/creator/motion-control" ||
+    pathname === "/" ||
+    pathname.startsWith("/admin")
+  ) {
     return <>{children}</>;
   }
 
