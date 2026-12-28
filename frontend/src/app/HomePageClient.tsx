@@ -4,11 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, Plus, Video, WandSparkles, UserRound, Clapperboard, Tag } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Plus, Video, WandSparkles, UserRound, Clapperboard } from "lucide-react";
 import { HigsfieldLogo } from "@/components/HigsfieldLogo";
 import { useAnalytics } from "@/lib/useAnalytics";
 import { McpNavbar } from "@/components/mcp/McpNavbar";
 import { HomeHero, ModelBar } from "./HomeHero";
+import { Countdown, WinterAnimation } from "./pricing/NewYearBanner";
 import styles from "./home.module.css";
 
 const tools = [
@@ -136,12 +137,16 @@ export default function HomePage() {
       <main>
         <HomeHero onStart={() => trackEvent("cta_click", "watch_reel")} />
         <section className={styles.discovery} aria-label="Plans and featured tools">
-          <Link className={styles.deal} href="/pricing" onClick={() => trackEvent("cta_click", "pricing_offer")}>
-            <span><Tag size={13} fill="currentColor"/> Special offer</span>
-            <h2>50% off <strong>AI image &amp; video</strong>credit packs</h2>
-            <p>One-time payments. Credits never expire.</p>
-            <b>View plans from ₹249</b>
-          </Link>
+          <div className={styles.deal}>
+            <div aria-hidden="true" className={styles.gifts}><i/><i/><i/><i/></div>
+            <WinterAnimation home />
+            <Link href="/pricing" onClick={() => trackEvent("cta_click", "pricing_offer")}>
+              <Countdown compact />
+              <h2>New Year sale<strong>50% off credit packs</strong></h2>
+              <p>One-time payments. Credits never expire.</p>
+              <b>View plans from ₹249</b>
+            </Link>
+          </div>
           <div className={styles.shortcuts}>
             {shortcuts.map(({name, text, href, icon: Icon, logo}) => (
               <Link key={href} href={href} onClick={() => trackEvent("cta_click", name)}>

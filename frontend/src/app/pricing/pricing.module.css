@@ -8,36 +8,9 @@
 }
 .page button:enabled,.faq summary {cursor:pointer}
 .page :focus-visible {outline:2px solid var(--purple);outline-offset:3px}
-.banner,.intro,.controls,.toggle,.compare,.panel header,.buy,.price,.credits,.card li,.footer,.note,.pick,.strip p {display:flex;align-items:center}
-.banner {
-  position:relative;
-  isolation:isolate;
-  overflow:hidden;
-  border-radius:28px;
-  padding:28px;
-  justify-content:space-between;
-  gap:20px;
-  background:radial-gradient(ellipse 72% 75% at 65% 115%,#ad45eb88,transparent),linear-gradient(#100918,#240e32 45%,#531974 85%,#772995);
-}
-.banner::before {
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:-1;
-  opacity:.25;
-  background:repeating-linear-gradient(90deg,#ea9dff4a 0 2px, transparent 2px 5px),repeating-linear-gradient(0deg,#250334 0 2px,transparent 2px 6px);
-  mask-image:radial-gradient(ellipse 30% 90% at 62% 22%,black,transparent),radial-gradient(ellipse 13% 50% at 50% 98%,black,transparent);
-}
-.offer,.buy span,.popular {display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;line-height:20px;font-weight:600;padding:0 8px;border-radius:7px}
-.offer,.buy span {color:white;background:linear-gradient(100deg,#b418ab,#ff1266);box-shadow:inset 0 1px 3px #fff9}
-.banner h2 {font-size:clamp(23px,2.75vw,31px);font-weight:720;letter-spacing:-.045em;line-height:36px;text-transform:uppercase;margin:16px 0 9px;color:#f2e5f4}
-.banner strong {display:block;color:#d2a0ff}
-.banner p {font-size:15px;color:#d6bfdc}
-.stats {flex:none;width:244px;background:#ffffff0e;border:1px solid var(--line);border-radius:17px;text-align:center;padding:9px 8px 8px}
-.stats p {font-size:12px;margin-bottom:8px}
-.stats div {display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stats b {font-size:26px;background:#ffffff12;border:1px solid #ffffff1f;padding:6px 0 9px;border-radius:10px;letter-spacing:-.05em}
-.stats small {display:block;color:#d9bbdf;font-size:11px;font-weight:400;letter-spacing:0}
+.intro,.controls,.toggle,.compare,.panel header,.buy,.price,.credits,.card li,.footer,.note,.pick,.strip p {display:flex;align-items:center}
+.buy span,.popular {display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;line-height:20px;font-weight:600;padding:0 8px;border-radius:7px}
+.buy span {color:white;background:linear-gradient(100deg,#b418ab,#ff1266);box-shadow:inset 0 1px 3px #fff9}
 .strip {padding:7px 10px;margin-top:10px;border-radius:12px;background:radial-gradient(ellipse at bottom,#57357999,transparent 90%),#1f1d23;box-shadow:inset 0 0 0 1px #ffffff0b}
 .strip p {justify-content:center;gap:5px;color:#d4afff;font-size:12px;line-height:20px;flex-wrap:wrap}
 .strip span,.intro p {color:#aaa4b1}
@@ -128,14 +101,9 @@
   .credits {padding-top:0}
   .intro {flex-direction:column;align-items:start;padding:28px 0 20px}
   .toggle span {display:none}
-  .banner {padding:20px}
-  .banner h2 {line-height:1.15}
 }
 @media(max-width:680px) {
   .card,.card[data-pack=premium] {display:block}
-  .banner {display:block;border-radius:20px}
-  .stats {margin-top:16px;width:100%}
-  .banner p {font-size:13px}
   .intro h1 {font-size:32px}
   .controls {flex-wrap:wrap}
   .toggle button,.compare {padding-inline:10px}

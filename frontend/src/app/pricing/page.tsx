@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSession, signIn } from "next-auth/react";
 import { Check, LoaderCircle, LockKeyhole, Minus, Plus, Sparkles, Tag, ArrowDown, CircleFadingPlus } from "lucide-react";
 import { useAnalytics } from "@/lib/useAnalytics";
+import NewYearBanner from "./NewYearBanner";
 import styles from "./pricing.module.css";
 
 const PLANS = [
@@ -190,17 +191,7 @@ export default function PricingPage() {
 
   return (
     <div className={styles.page}>
-      <section className={styles.banner} aria-label="Credit pack offer">
-        <div>
-          <span className={styles.offer}><Tag size={12} fill="currentColor"/> Special offer</span>
-          <h2><strong>50% off all credit packs</strong>For AI image &amp; video creation</h2>
-          <p>Pay once and use your credits whenever you need them.</p>
-        </div>
-        <div className={styles.stats}>
-          <p>One-time packs from ₹249</p>
-          <div><b>4<small>Packs</small></b><b>50%<small>Off</small></b><b>30K<small>Max credits</small></b></div>
-        </div>
-      </section>
+      <NewYearBanner />
       <div className={styles.strip}>
         <p><Tag size={14} fill="currentColor"/> Claude MCP automation <span>included with every pack</span></p>
         <p><Tag size={14} fill="currentColor"/> Motion Control <span>available with Enterprise</span></p>

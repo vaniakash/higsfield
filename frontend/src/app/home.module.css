@@ -174,31 +174,42 @@
 }
 .deal {
   position:relative;
+  display:grid;
+  isolation:isolate;
+  border-radius:22px;
+  background:linear-gradient(#19060e,#32090f 60%,#8e1a50);
+  box-shadow:inset 0 0 30px #f5398e85,inset 0 1px 2px #ff97c182;
+}
+.deal canvas {position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;image-rendering:pixelated;z-index:-1}
+.deal a {
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  padding:24px 12px 28px;
+  padding:26px 8px 38px;
   text-align:center;
-  border-radius:22px;
-  background:radial-gradient(ellipse at 55% 16%,#150817 4%,transparent 72%),linear-gradient(#310f3f,#420c55 56%,#9932b3 91%,#de7fff);
-  box-shadow:inset 0 -4px 28px #ef91ff50;
-  isolation:isolate;
+  border-radius:inherit;
 }
-.deal::before {
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:-1;
-  background:repeating-linear-gradient(90deg,transparent 0 3px,#faacff40 3px 4px);
-  mask-image:radial-gradient(ellipse 42% 40% at 75% 75%,#000,transparent);
+.home .deal h2 {font-size:clamp(21px,2.1vw,30px);font-weight:720;text-transform:uppercase;line-height:1.12;margin:14px 0 10px;letter-spacing:-.04em}
+.deal strong {display:block;color:#dcabff}
+.deal p {font-size:13px;color:#ebc7d2}
+.deal a > b {margin-top:12px;padding:8px 16px;border-radius:10px;background:linear-gradient(#e7beff,#c38cff);color:#190f26;font-weight:600;font-size:14px;box-shadow:0 3px #78448e,0 6px 12px #19041280}
+.deal a:hover > b {filter:brightness(1.12)}
+.gifts {position:absolute;bottom:100%;right:24px;display:flex;align-items:end;gap:3px}
+.gifts i {
+  width:22px;height:17px;
+  background:repeating-linear-gradient(45deg,#0005 0 1px,transparent 1px 3px),linear-gradient(90deg,#08765a 40%,#fff3e2 40% 60%,#08765a 60%);
+  border-top:3px dotted #ffebda;
+  position:relative;
 }
-.deal span {display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;background:linear-gradient(#ff4b9b,#f31064);padding:3px 10px;border-radius:7px;box-shadow:0 0 14px #f3358a66}
-.home .deal h2 {font-size:clamp(24px,2vw,30px);font-weight:700;text-transform:uppercase;line-height:1.12;margin:15px 0 9px;letter-spacing:-.04em}
-.deal strong {display:block;color:#cf99ff}
-.deal p {font-size:13px;color:#dfcbe4}
-.deal b {margin-top:12px;padding:8px 16px;border-radius:10px;background:linear-gradient(#d7abff,#b97aff);color:#190f26;font-weight:600;font-size:14px;box-shadow:0 3px #6923a1,0 6px 12px #0007}
-.deal:hover b {filter:brightness(1.12)}
+.gifts i::before {content:"⋈";position:absolute;bottom:100%;left:0;width:100%;text-align:center;color:#ffe4a8;font:700 14px/12px monospace}
+.gifts i:nth-child(2) {height:21px;filter:hue-rotate(195deg)}
+.gifts i:nth-child(3) {height:12px;width:30px;filter:hue-rotate(240deg)}
+@media(max-width:480px) {
+  .deal a {padding:34px 6px 42px}
+  .deal p {font-size:12px}
+  .gifts {right:20px;transform:scale(.8);transform-origin:bottom right}
+}
 .shortcuts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .shortcuts a {position:relative;min-height:124px;padding:15px;background:#121213;border:1px solid #ffffff12;border-radius:16px}
 .shortcuts a:hover {background:#1e1925;border-color:#bf8aff88}
