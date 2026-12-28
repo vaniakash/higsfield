@@ -8,11 +8,14 @@ import { Wand2, ImagePlus, Layers, Download, RefreshCw, X,
 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { ImageGenPayModal } from "@/components/ImageGenPayModal";
-import { useAvatarStore } from "@/lib/store/avatarStore";
+import { useAvatarStore, type AvatarProfile } from "@/lib/store/avatarStore";
 
 type Mode = "text2img" | "edit" | "multiref";
 
+type Character = AvatarProfile & { approvedViews?: string[] };
+
 interface GalleryItem {
+  avatarId?: string;
   _id: string;
   cloudinaryUrl: string;
   prompt: string;
@@ -24,7 +27,7 @@ interface GalleryItem {
 const MODE_META: Record<Mode, { label: string; icon: React.ReactNode; color: string; desc: string }> = {
   text2img: { label: "Text → Image", icon: <Wand2 className="h-4 w-4" />, color: "from-violet-600 to-indigo-600", desc: "Generate any image from a text prompt" },
   edit: { label: "Image Editing", icon: <ImagePlus className="h-4 w-4" />, color: "from-pink-600 to-rose-600", desc: "Upload an image and transform it with AI" },
-  multiref: { label: "Multi-Reference", icon: <Layers className="h-4 w-4" />, color: "from-amber-500 to-orange-500", desc: "Combine 2 reference images into something new" },
+  multiref: { label: "Multi-Reference", icon: <Layers className="h-4 w-4" />, color: "from-amber-500 to-orange-500", desc: "Use a saved avatar or upload a face" },
 };
 
 const EXAMPLES: Record<Mode, string[]> = {
@@ -34,7 +37,7 @@ const EXAMPLES: Record<Mode, string[]> = {
     "Futuristic AI model in cyberpunk outfit, Tokyo street, cinematic lighting",
   ],
   edit: ["Make it a Studio Ghibli anime painting", "Add dramatic storm clouds to background", "Convert to dark cinematic oil painting"],
-  multiref: ["Blend both images into a cohesive surrealist artwork", "Merge style of image 1 with subject of image 2"],
+  multiref: ["Three-quarter portrait, natural daylight, relaxed smile", "Side profile at a café, soft window light", "Full-length street photo in a navy coat"],
 };
 
 function UploadBox({ label, file, preview, onFile, onClear, id }: {
@@ -48,7 +51,7 @@ function UploadBox({ label, file, preview, onFile, onClear, id }: {
         <div className="relative group overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={preview} alt={label} className="w-full max-h-48 object-contain bg-slate-100" />
-          <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-100 sm:opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
             <button onClick={onClear} className="flex items-center gap-1.5 px-3 py-1.5 bg-red-500 text-white text-xs font-bold rounded-lg">
               <Trash2 className="h-3 w-3" /> Remove
             </button>
@@ -69,66 +72,81 @@ function UploadBox({ label, file, preview, onFile, onClear, id }: {
 
 function AIInfluencerInner() {
   const { data: session, status } = useSession();
-  const { avatars } = useAvatarStore();
-  const [mode, setMode] = useState<Mode>("text2img");
+  const { avatars: localAvatars, createAvatarWithImage } = useAvatarStore();
+  const searchParams = useSearchParams();
+  const linkedId = searchParams.get("avatarId") || null;
+  const [saved, setSaved] = useState<Character[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [name, setName] = useState("");
+  const sending = useRef(false);
+  const avatars: Character[] = [...saved, ...localAvatars.filter(local => local.baseImage && !saved.some(a => a.id === local.id))];
+  const [role, setRole] = useState("identity");
+  const [mode, setMode] = useState<Mode>(linkedId ? "multiref" : "text2img");
   const [prompt, setPrompt] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastResult, setLastResult] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [zoomed, setZoomed] = useState(false);
-  // Avatar @mention state
-  const [activeAvatarId, setActiveAvatarId] = useState<string | null>(null);
+  const [activeAvatarId, setActiveAvatarId] = useState<string | null>(linkedId);
+  const active = avatars.find(a => a.id === activeAvatarId);
+  const [resultAvatarId, setResultAvatarId] = useState<string | null>(null);
+  const [resultPrompt, setResultPrompt] = useState("");
 
-  // Auto-detect @mention in prompt and inject avatar reference
-  const handlePromptChange = (val: string) => {
-    setPrompt(val);
-    const match = val.match(/@([\w]+)/g);
-    if (match) {
-      for (const tag of match) {
-        const slug = tag.slice(1).toLowerCase();
-        const found = avatars.find((a) => {
-          const aSlug = (a.username?.replace('@','') || a.name).toLowerCase().replace(/\s+/g,'');
-          return aSlug === slug || a.name.toLowerCase().replace(/\s+/g,'') === slug;
-        });
-        if (found) {
-          setActiveAvatarId(found.id);
-          if (found.baseImage) {
-            // inject as ref1 preview
-            setRef1Preview(found.baseImage);
-            // convert URL to File-like by fetching isn't needed — we pass URL directly via state
-            setAvatarRefUrl(found.baseImage);
-            setMode("multiref");
-          }
-          return;
-        }
-      }
+  useEffect(() => {
+    if (!session?.user?.email) return;
+    const controller = new AbortController();
+    fetch("/api/user/avatars", { signal: controller.signal })
+      .then(async res => {
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        setSaved(data.avatars.map((a: Character & { clientId: string }) => ({ ...a, id: a.clientId })));
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError("Could not load saved avatars. Reload to try again.");
+      });
+    return () => controller.abort();
+  }, [session?.user?.email]);
+
+  function selectAvatar(id: string | null) {
+    setActiveAvatarId(id);
+    setRole("identity");
+    setRef1File(null);
+    setRef1Preview(null);
+    setRef2File(null);
+    setRef2Preview(null);
+    setError(null);
+    if (id) setMode("multiref");
+  }
+
+  function handlePromptChange(value: string) {
+    const tag = value.match(/@([\w.-]+)\s/);
+    const found = tag && avatars.find(a => a.username.toLowerCase() === "@" + tag[1].toLowerCase());
+    if (found && tag) {
+      selectAvatar(found.id);
+      setPrompt(value.replace(tag[0], ""));
+    } else setPrompt(value);
+  }
+
+  async function updateView(url: string, approve: boolean) {
+    if (!active || saving) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/user/avatars", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clientId: active.id, url, approve }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      setSaved(previous => previous.map(a => a.id === active.id ? { ...a, approvedViews: data.approvedViews } : a));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update avatar.");
+    } finally {
+      setSaving(false);
     }
-    // No match found — clear avatar ref only if user removed the tag
-    if (!val.includes('@')) {
-      setActiveAvatarId(null);
-      setAvatarRefUrl(null);
-    }
-  };
+  }
 
-  const [avatarRefUrl, setAvatarRefUrl] = useState<string | null>(null);
-
-  const injectAvatar = (avatar: typeof avatars[0]) => {
-    const tag = avatar.username?.startsWith('@') ? avatar.username : `@${avatar.name.toLowerCase().replace(/\s+/g,'')}`;
-    setPrompt((prev) => {
-      // remove any existing @tags then append this one
-      const cleaned = prev.replace(/@[\w.]+/g, '').trim();
-      return `${tag} ${cleaned}`.trim();
-    });
-    setActiveAvatarId(avatar.id);
-    if (avatar.baseImage) {
-      setRef1Preview(avatar.baseImage);
-      setAvatarRefUrl(avatar.baseImage);
-      setMode("multiref");
-    }
-  };
-
-  const searchParams = useSearchParams();
   const [payModal, setPayModal] = useState<{ open: boolean; mode: "login" | "payment" }>({ open: false, mode: "payment" });
   const [credits, setCredits] = useState<number | null>(null);
 
@@ -137,24 +155,6 @@ function AIInfluencerInner() {
       setPayModal({ open: true, mode: status === "authenticated" ? "payment" : "login" });
     }
   }, [searchParams, status]);
-
-  // Auto-inject avatar from URL params (coming from /avatar hub)
-  useEffect(() => {
-    const avatarId = searchParams.get("avatarId");
-    const ref = searchParams.get("ref");
-    if (avatarId && ref && avatars.length > 0) {
-      const av = avatars.find((a) => a.id === avatarId);
-      if (av) {
-        injectAvatar(av);
-      } else if (ref) {
-        // Avatar not in store but ref URL given — just set the image
-        setRef1Preview(ref);
-        setAvatarRefUrl(ref);
-        setMode("multiref");
-      }
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, avatars.length]);
 
   const fetchCredits = useCallback(async () => {
     if (status !== "authenticated") return;
@@ -193,6 +193,7 @@ function AIInfluencerInner() {
     setGalleryLoading(true);
     try {
       const res = await fetch("/api/influencer-gallery");
+      if (!res.ok) return;
       const data = await res.json();
       if (data.images) setGallery(data.images);
     } finally {
@@ -200,38 +201,44 @@ function AIInfluencerInner() {
     }
   }, [session?.user?.email]);
 
-  useEffect(() => { fetchGallery(); }, [fetchGallery]);
+  useEffect(() => { void fetchGallery().catch(() => setError("Could not load gallery.")); }, [fetchGallery]);
 
   const handleGenerate = async () => {
-    if (!prompt.trim() || isGenerating) return;
+    if (!prompt.trim() || sending.current || saving) return;
+    if (/@[\w.-]+/.test(prompt)) { setError("Select a saved avatar and remove any remaining @tags."); return; }
+    if (activeAvatarId && !active?.baseImage) { setError("Choose an available avatar before generating."); return; }
     if (mode === "edit" && !editFile) { setError("Upload a source image for edit mode."); return; }
-    if (mode === "multiref" && !ref1File && !avatarRefUrl) { setError("Upload at least one reference image."); return; }
+    if (mode === "multiref" && !ref1File && !active) { setError("Upload at least one reference image."); return; }
 
     if (credits !== null && credits < 5) {
       setPayModal({ open: true, mode: "payment" });
       return;
     }
 
+    sending.current = true;
     setIsGenerating(true); setError(null);
     try {
       const fd = new FormData();
-      // If avatar ref URL is set, fetch and attach as blob
-      let effectiveMode = mode;
-      let ref1Blob: Blob | null = null;
-      if (avatarRefUrl && mode === "multiref") {
-        try {
-          const resp = await fetch(avatarRefUrl);
-          ref1Blob = await resp.blob();
-        } catch { /* ignore, fall back to text2img */ }
-      }
-      if (ref1Blob) { effectiveMode = "multiref"; }
-
-      fd.append("mode", effectiveMode); fd.append("prompt", prompt.trim());
-      if (effectiveMode === "edit" && editFile) fd.append("image", editFile);
-      if (effectiveMode === "multiref") {
-        if (ref1Blob) fd.append("ref1", ref1Blob, "avatar-ref.jpg");
-        else if (ref1File) fd.append("ref1", ref1File);
-        if (ref2File) fd.append("ref2", ref2File);
+      fd.append("mode", mode);
+      fd.append("prompt", prompt.trim());
+      if (mode === "edit" && editFile) fd.append("image", editFile);
+      if (mode === "multiref") {
+        if (active) {
+          if (!saved.some(a => a.id === active.id)) {
+            const sync = await fetch("/api/user/avatars", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ...active, clientId: active.id }),
+            });
+            if (!sync.ok) throw new Error("Could not save your avatar. Generation stopped.");
+            const { avatar } = await sync.json();
+            setSaved(previous => [...previous.filter(a => a.id !== active.id), { ...avatar, id: active.id }]);
+          }
+          fd.append("avatarId", active.id);
+        } else if (ref1File) fd.append("ref1", ref1File);
+        if (ref2File) {
+          fd.append("ref2", ref2File);
+          fd.append("ref2Role", role);
+        }
       }
       const res = await fetch("/api/influencer-generate", { method: "POST", body: fd });
       const data = await res.json();
@@ -245,17 +252,31 @@ function AIInfluencerInner() {
       if (!data.image) throw new Error("Generation failed");
 
       setCredits((prev) => (prev !== null ? Math.max(0, prev - 5) : null));
+      setResultAvatarId(activeAvatarId);
+      setResultPrompt(prompt);
       setLastResult(data.image);
-      await fetchGallery();
+      window.dispatchEvent(new Event("credits_updated"));
+      await fetchGallery().catch(() => setError("Image saved. Refresh the gallery to see it."));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
+      sending.current = false;
       setIsGenerating(false);
     }
   };
 
   const handleDelete = async (id: string) => {
-    await fetch(`/api/influencer-gallery?id=${id}`, { method: "DELETE" });
+    const item = gallery.find(image => image._id === id);
+    if (item && saved.some(a => a.approvedViews?.includes(item.cloudinaryUrl))) {
+      setError("Remove this approved view from the avatar before deleting the photo.");
+      return;
+    }
+    const res = await fetch(`/api/influencer-gallery?id=${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      setError("Unable to delete the image. Check whether it is an approved reference.");
+      return;
+    }
+    if (item?.cloudinaryUrl === lastResult) setLastResult(null);
     setGallery((prev) => prev.filter((g) => g._id !== id));
     if (galleryZoomed?._id === id) setGalleryZoomed(null);
   };
@@ -282,6 +303,8 @@ function AIInfluencerInner() {
         </div>
         <h2 className="text-2xl font-black">Sign in to create</h2>
         <p className="text-slate-500">You need to be signed in to use the AI Influencer Creator.</p>
+        <a href={"/login?callbackUrl=" + encodeURIComponent("/tools/creator/ai-influencer" + (linkedId ? "?avatarId=" + encodeURIComponent(linkedId) : ""))}
+          className="inline-block rounded-xl bg-violet-600 px-5 py-3 font-semibold text-white">Sign in</a>
       </div>
     </div>
   );
@@ -321,7 +344,7 @@ function AIInfluencerInner() {
                 const meta = MODE_META[m];
                 const isActive = mode === m;
                 return (
-                  <button key={m} onClick={() => { setMode(m); setError(null); }}
+                  <button key={m} onClick={() => { if (m !== "multiref") selectAvatar(null); setMode(m); setError(null); }}
                     className={`w-full flex items-center gap-3 p-3 rounded-xl border transition-all text-left ${isActive ? "border-violet-300 bg-violet-50" : "border-slate-200 bg-white hover:border-violet-200 hover:bg-violet-50/50"}`}>
                     <div className={`w-7 h-7 rounded-lg flex items-center justify-center bg-gradient-to-br ${meta.color} ${isActive ? "shadow-md" : "opacity-70"}`}>{meta.icon}</div>
                     <div className="flex-1 min-w-0">
@@ -338,8 +361,18 @@ function AIInfluencerInner() {
             {mode === "edit" && <UploadBox label="Source Image" id="edit-upload" file={editFile} preview={editPreview} onFile={(f) => { setEditFile(f); loadPreview(f, setEditPreview); }} onClear={() => { setEditFile(null); setEditPreview(null); }} />}
             {mode === "multiref" && (
               <div className="space-y-4">
-                <UploadBox label="Reference Image 1" id="ref1-upload" file={ref1File} preview={ref1Preview} onFile={(f) => { setRef1File(f); loadPreview(f, setRef1Preview); }} onClear={() => { setRef1File(null); setRef1Preview(null); }} />
-                <UploadBox label="Reference Image 2 (optional)" id="ref2-upload" file={ref2File} preview={ref2Preview} onFile={(f) => { setRef2File(f); loadPreview(f, setRef2Preview); }} onClear={() => { setRef2File(null); setRef2Preview(null); }} />
+                <UploadBox label={active ? active.name + " · Primary portrait" : "Primary portrait"} id="ref1-upload" file={ref1File} preview={active?.baseImage ?? ref1Preview} onFile={(f) => { setActiveAvatarId(null); setRef1File(f); loadPreview(f, setRef1Preview); }} onClear={() => selectAvatar(null)} />
+                {activeAvatarId && !active && <p role="alert">Choose an available avatar or upload a portrait.</p>}
+                {active?.approvedViews?.map((url, index) => (
+                  <UploadBox key={url} id={"view-" + index} label={"Approved angle " + (index + 1)}
+                    preview={url} file={null} onClear={() => updateView(url, false)} onFile={() => {}} />
+                ))}
+                <select aria-label="Extra reference role" value={role} onChange={e => setRole(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm">
+                  <option value="identity">Same person, another angle</option>
+                  <option value="style">Outfit, pose or setting only</option>
+                </select>
+                <UploadBox label="Extra reference (optional)" id="ref2-upload" file={ref2File} preview={ref2Preview} onFile={(f) => { setRef2File(f); loadPreview(f, setRef2Preview); }} onClear={() => { setRef2File(null); setRef2Preview(null); }} />
               </div>
             )}
 
@@ -357,7 +390,7 @@ function AIInfluencerInner() {
                       <button
                         key={av.id}
                         type="button"
-                        onClick={() => isActive ? (setActiveAvatarId(null), setAvatarRefUrl(null), setPrompt(p => p.replace(/@[\w.]+/g,'').trim())) : injectAvatar(av)}
+                        onClick={() => selectAvatar(isActive ? null : av.id)}
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold transition-all ${
                           isActive
                             ? 'border-violet-500 bg-violet-500/10 text-violet-300 shadow shadow-violet-500/20'
@@ -374,8 +407,8 @@ function AIInfluencerInner() {
                     );
                   })}
                 </div>
-                {activeAvatarId && (
-                  <p className="text-[10px] text-violet-500">✓ Avatar image set as reference — generates in her likeness</p>
+                {active && mode === "multiref" && (
+                  <p className="text-[10px] text-violet-500">Using {active.name} and {active.approvedViews?.length ?? 0} approved extra views.</p>
                 )}
               </div>
             )}
@@ -400,7 +433,7 @@ function AIInfluencerInner() {
               </div>
             )}
 
-            <button onClick={handleGenerate} disabled={!prompt.trim() || isGenerating}
+            <button onClick={handleGenerate} disabled={!prompt.trim() || isGenerating || saving || Boolean(activeAvatarId && !active)}
               className="w-full py-4 rounded-2xl font-black text-base text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed relative overflow-hidden group"
               style={{ background: isGenerating ? "linear-gradient(135deg,#94a3b8,#64748b)" : "linear-gradient(135deg,#7c3aed,#4f46e5)", boxShadow: isGenerating ? "none" : "0 4px 20px rgba(124,58,237,0.35)" }}>
               {!isGenerating && <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-700 group-hover:translate-x-full" />}
@@ -433,8 +466,29 @@ function AIInfluencerInner() {
                   <div className="absolute top-3 right-3"><Eye className="h-5 w-5 text-white drop-shadow-lg" /></div>
                   <div className="absolute top-3 left-3 bg-emerald-500 text-white text-[10px] font-black px-2 py-0.5 rounded-md">✓ Saved to Gallery</div>
                 </div>
+                {active && resultAvatarId === active.id && !active.approvedViews?.includes(lastResult) && (active.approvedViews?.length ?? 0) < 2 && (
+                  <div className="px-4 pt-4 text-sm text-slate-600">
+                    Compare the face with {active.name}’s original portrait. Only approve a matching angle.
+                    <button disabled={saving} onClick={() => updateView(lastResult, true)}
+                      className="block mt-2 font-semibold text-violet-700">Approve for future photos</button>
+                  </div>
+                )}
+                {!resultAvatarId && !avatars.some(a => a.baseImage === lastResult) && (
+                  <form className="flex gap-2 px-4 pt-4 text-sm" onSubmit={event => {
+                    event.preventDefault();
+                    if (!name.trim()) return;
+                    const avatar = createAvatarWithImage(name.trim(), "@" + name.trim().toLowerCase().replace(/\s+/g, ""), lastResult);
+                    selectAvatar(avatar.id);
+                    setName("");
+                    setPrompt("");
+                  }}>
+                    <input aria-label="Avatar name" placeholder="New avatar name" value={name} maxLength={50}
+                      onChange={e => setName(e.target.value)} className="min-w-0 flex-1 rounded-lg border px-3 py-2" />
+                    <button disabled={!name.trim()} className="font-semibold text-violet-700 disabled:opacity-50">Save as avatar</button>
+                  </form>
+                )}
                 <div className="p-4 flex gap-3">
-                  <button onClick={() => copyPrompt(prompt)} className="flex-1 flex items-center justify-center gap-2 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-sm text-slate-500 hover:text-slate-700 transition">
+                  <button onClick={() => copyPrompt(resultPrompt)} className="flex-1 flex items-center justify-center gap-2 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-sm text-slate-500 hover:text-slate-700 transition">
                     {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}{copied ? "Copied!" : "Copy Prompt"}
                   </button>
                   <button onClick={() => handleDownload(lastResult, "latest")} className="flex-1 flex items-center justify-center gap-2 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 text-sm text-violet-600 hover:text-violet-700 transition">
@@ -529,6 +583,13 @@ function AIInfluencerInner() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={galleryZoomed.cloudinaryUrl} alt={galleryZoomed.prompt} className="w-full max-h-[70vh] rounded-2xl object-contain shadow-2xl mb-4" />
             <div className="bg-white rounded-xl p-4 space-y-2 shadow-lg">
+              {active && galleryZoomed.avatarId === active.id && (
+                <button disabled={saving} className="text-sm font-semibold text-violet-700"
+                  onClick={() => updateView(galleryZoomed.cloudinaryUrl, !active.approvedViews?.includes(galleryZoomed.cloudinaryUrl))}>
+                  {active.approvedViews?.includes(galleryZoomed.cloudinaryUrl) ? "Remove approved view" : "Approve as matching view for " + active.name}
+                </button>
+              )}
+              {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
               <p className="text-slate-900 text-sm font-semibold">{galleryZoomed.prompt}</p>
               <div className="flex gap-3 text-xs text-slate-400">
                 <span className="bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full font-medium">{MODE_META[galleryZoomed.mode]?.label}</span>
@@ -563,10 +624,15 @@ function AIInfluencerInner() {
   );
 }
 
+function LinkedCreator() {
+  const params = useSearchParams();
+  return <AIInfluencerInner key={params.get("avatarId")} />;
+}
+
 export default function AIInfluencerPage() {
   return (
     <Suspense fallback={<div className="min-h-screen bg-slate-50 flex items-center justify-center"><div className="w-8 h-8 border-4 border-violet-200 border-t-violet-500 rounded-full animate-spin" /></div>}>
-      <AIInfluencerInner />
+      <LinkedCreator />
     </Suspense>
   );
 }

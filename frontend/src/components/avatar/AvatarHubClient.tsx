@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { Users, Plus, Sparkles, Trash2, Wand2 } from "lucide-react";
+import { Users, Plus, Trash2, Wand2 } from "lucide-react";
 import { useAvatarStore } from "@/lib/store/avatarStore";
 import { CreateAvatarModal } from "./CreateAvatarModal";
 import { useRouter } from "next/navigation";
@@ -32,11 +32,8 @@ export function AvatarHubClient() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // only on mount
 
-  const goToCreator = (avatarId: string, baseImage: string | null) => {
-    const url = baseImage
-      ? `/tools/creator/ai-influencer?avatarId=${avatarId}&ref=${encodeURIComponent(baseImage)}`
-      : `/tools/creator/ai-influencer?avatarId=${avatarId}`;
-    router.push(url);
+  const goToCreator = (avatarId: string) => {
+    router.push(`/tools/creator/ai-influencer?avatarId=${encodeURIComponent(avatarId)}`);
   };
 
   if (avatars.length === 0) {
@@ -147,7 +144,7 @@ export function AvatarHubClient() {
                 <div className="p-3">
                   <p className="text-slate-900 font-bold text-sm mb-2 truncate">{avatar.name}</p>
                   <button
-                    onClick={() => goToCreator(avatar.id, avatar.baseImage)}
+                    onClick={() => goToCreator(avatar.id)}
                     className="w-full py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold text-xs transition-all shadow-md shadow-indigo-500/20 flex items-center justify-center gap-1.5"
                   >
                     <Wand2 className="w-3.5 h-3.5" />

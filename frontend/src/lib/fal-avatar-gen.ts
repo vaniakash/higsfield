@@ -22,6 +22,7 @@ cloudinary.config({
   secure: true,
 });
 
+export const FAL_TEXT_MODEL_ID = "fal-ai/flux-2-pro";
 export const FAL_MODEL_ID = "fal-ai/flux-2-pro/edit";
 
 export type AspectRatio = "4:5" | "1:1" | "9:16";
@@ -39,8 +40,6 @@ export interface GenerateInput {
   referenceUrls: string[];
   aspectRatio?: AspectRatio;
   seed?: number;
-  /** Optional caller label for payload comparison logs (e.g. "mcp:generate_images"). */
-  source?: string;
 }
 
 export interface GenerateResult {
@@ -68,11 +67,18 @@ export async function ensurePublicReferenceUrl(rawRef: string): Promise<string> 
   }
 
   if (/^https?:\/\//i.test(trimmed)) {
+    // Bound the input pixel count for standard Cloudinary avatar URLs.
+    const url = new URL(trimmed);
+    if (url.hostname === "res.cloudinary.com" && /^\/[^/]+\/image\/upload\/(v[0-9]+\/|modie\/)/.test(url.pathname)) {
+      url.pathname = url.pathname.replace("/image/upload/", "/image/upload/c_limit,w_1024,h_1024/");
+      return url.href;
+    }
     return trimmed;
   }
 
   if (trimmed.startsWith("data:image/")) {
     const uploaded = await cloudinary.uploader.upload(trimmed, {
+      transformation: [{ width: 1024, height: 1024, crop: "limit" }],
       folder: "eromify/avatar-refs",
       resource_type: "image",
     });
@@ -85,6 +91,21 @@ export async function ensurePublicReferenceUrl(rawRef: string): Promise<string> 
   }
 
   throw new FalGenerationError("Avatar reference image must be a valid HTTP(S) URL or image data URI.");
+}
+
+export function identityPrompt(scene: string, count: number, style = false) {
+  const instructions = [
+    "Create a photorealistic photograph of the person in image 1. Preserve their facial proportions, eyes, nose, jawline, skin tone and distinctive features.",
+  ];
+  if (count > 1) instructions.push("The first " + count + " images are different views of the same person. Use image 1 as the primary identity.");
+  if (style) instructions.push("Use image " + (count + 1) + " only for wardrobe, pose and setting. Ignore its face.");
+  return [...instructions, "Allow natural expression and lighting changes.", "Scene: " + scene].join(" ");
+}
+
+export async function generatePortrait(prompt: string) {
+  return submitOnce(FAL_TEXT_MODEL_ID, {
+    prompt, image_size: SIZES["1:1"], output_format: "jpeg",
+  });
 }
 
 export async function generateWithReferences(input: GenerateInput): Promise<GenerateResult> {
@@ -111,22 +132,30 @@ export async function generateWithReferences(input: GenerateInput): Promise<Gene
     ...(input.seed !== undefined ? { seed: input.seed } : {}),
   };
 
-  console.log(
-    `[fal-avatar-gen] source=${input.source ?? "unknown"} model=${FAL_MODEL_ID} payload=${JSON.stringify({
-      image_urls: payload.image_urls,
-      image_size: payload.image_size,
-      output_format: payload.output_format,
-      seed: payload.seed,
-      prompt: payload.prompt.slice(0, 180),
-    })}`
-  );
+  return submitOnce(FAL_MODEL_ID, payload);
+}
 
+export async function enqueueOnce(model: string, input: Record<string, unknown>): Promise<string> {
+  if (!process.env.FAL_KEY) throw new FalGenerationError("Missing generation credentials", 500);
+    // Submit once. Only polling and result retrieval may retry the same job.
+  const response = await fetch(`https://queue.fal.run/${model}`, {
+    method: "POST",
+    headers: { Authorization: `Key ${process.env.FAL_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+    signal: AbortSignal.timeout(30000),
+    redirect: "error",
+  });
+  if (!response.ok) throw new FalGenerationError("Job submission failed", response.status);
+  const { request_id: requestId } = await response.json();
+  if (!requestId) throw new FalGenerationError("Missing job ID");
+  return requestId;
+}
+
+export async function submitOnce(model: string, input: Record<string, unknown>): Promise<GenerateResult> {
   try {
-    const result = await fal.subscribe(FAL_MODEL_ID, {
-      input: payload,
-      logs: false,
-    });
-
+    const requestId = await enqueueOnce(model, input);
+    await fal.queue.subscribeToStatus(model, { requestId, logs: false, timeout: 150000 });
+    const result = await fal.queue.result(model, { requestId });
     const data = result.data as { images?: { url: string }[]; seed?: number };
     const imageUrls = (data?.images ?? []).map((i) => i.url).filter(Boolean);
 
@@ -135,7 +164,7 @@ export async function generateWithReferences(input: GenerateInput): Promise<Gene
     }
 
     return {
-      requestId: result.requestId,
+      requestId,
       seed: data?.seed ?? 0,
       imageUrls,
     };

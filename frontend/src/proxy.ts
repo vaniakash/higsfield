@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import { isAccountAdmin } from '@/lib/account-admin';
 import NextAuth from 'next-auth';
 import { authConfig } from '@/auth.config';
 
 const { auth } = NextAuth(authConfig);
-export default auth((req) => {
+export default auth(async (req) => {
   const { pathname } = req.nextUrl;
   const isAuthenticated = !!req.auth;
 
@@ -13,7 +13,7 @@ export default auth((req) => {
   // ── ADMIN PROTECTION ─────────────────────────────────────────────────────
   if (pathname.startsWith('/admin') && !pathname.startsWith('/admin/login')) {
     const session = req.cookies.get('admin_session');
-    if (!session || session.value !== 'authenticated') {
+    if (session?.value !== 'authenticated' && !(await isAccountAdmin(req.auth?.user))) {
       return NextResponse.redirect(new URL('/admin/login', req.url));
     }
   }

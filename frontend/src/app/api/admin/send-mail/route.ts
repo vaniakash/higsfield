@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { isAccountAdmin } from "@/lib/account-admin";
 import { auth } from "@/auth";
 
 const transporter = nodemailer.createTransport({
@@ -17,9 +18,8 @@ export async function POST(req: NextRequest) {
     if (!session?.user?.email) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    // Only allow the designated admin email to use this endpoint
     const adminEmail = process.env.ADMIN_EMAIL || process.env.SMTP_USER;
-    if (adminEmail && session.user.email !== adminEmail) {
+    if ((!adminEmail || session.user.email !== adminEmail) && !(await isAccountAdmin(session.user))) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

@@ -18,6 +18,8 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/login/") ||
     pathname === "/auth/login" ||
     pathname === "/tools/creator/motion-control" ||
+    pathname === "/ai-influencer-studio" ||
+    pathname === "/ai/image" ||
     pathname === "/" ||
     pathname.startsWith("/admin")
   ) {

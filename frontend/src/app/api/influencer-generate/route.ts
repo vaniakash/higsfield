@@ -1,225 +1,147 @@
 import { NextRequest, NextResponse } from "next/server";
+import { imageCost, imageSettings } from "@/lib/image-workspace";
+import { studioImage } from "@/lib/studio-image";
+import sharp from "sharp";
+import { v2 as cloudinary } from "cloudinary";
 import { auth } from "@/auth";
 import { connectDB } from "@/lib/db";
 import { GalleryImage } from "@/models/GalleryImage";
 import { User } from "@/models/User";
-import { v2 as cloudinary } from "cloudinary";
+import { UserAvatar } from "@/models/UserAvatar";
 import {
-  translateProviderStatus,
-  safeError,
-  logProviderError,
-} from "@/lib/generation-error";
+  ensurePublicReferenceUrl, FalGenerationError, FAL_MODEL_ID, FAL_TEXT_MODEL_ID,
+  generatePortrait, generateWithReferences, identityPrompt, submitOnce,
+} from "@/lib/fal-avatar-gen";
+import { safeError } from "@/lib/generation-error";
 
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
+export const maxDuration = 300;
 
-const GEN_API = "https://gen.pollinations.ai";
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function withRetry(fn: () => Promise<Response>, retries = 3): Promise<Response> {
-  for (let i = 0; i < retries; i++) {
-    if (i > 0) await sleep(3000 * i);
-    const res = await fn();
-    if (res.status !== 429) return res;
-  }
-  throw new Error("Max retries exceeded (rate limited)");
+function invalid(error: string, status = 400) {
+  return NextResponse.json({ error }, { status });
 }
 
-async function toDataURI(res: Response): Promise<string> {
-  const buf = await res.arrayBuffer();
-  const ct = res.headers.get("content-type") ?? "image/jpeg";
-  const b64 = Buffer.from(buf).toString("base64");
-  return `data:${ct};base64,${b64}`;
-}
-
-async function uploadToCloudinary(dataUri: string): Promise<{ url: string; publicId: string }> {
-  const result = await cloudinary.uploader.upload(dataUri, {
-    folder: "eromify/influencer-gallery",
-    resource_type: "image",
-  });
-  return { url: result.secure_url, publicId: result.public_id };
+async function prepareUpload(file: File) {
+  if (!file.size || file.size > 10 * 1024 * 1024) throw new Error("Invalid file size");
+  const image = sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 40000000 });
+  const { format } = await image.metadata();
+  if (!["png", "webp", "jpeg"].includes(format ?? "")) throw new Error("Invalid format");
+  const bytes = await image.rotate().resize(1024, 1024, { fit: "inside", withoutEnlargement: true })
+    .jpeg({ quality: 92 }).toBuffer();
+  return "data:image/jpeg;base64," + bytes.toString("base64");
 }
 
 export async function POST(req: NextRequest) {
-  const t0 = Date.now();
-  try {
-    const session = await auth();
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
-    }
-
-    await connectDB();
-    const user = await User.findOne({ email: session.user.email });
-
-    if (!user || (user.credits ?? 0) < 5) {
-      return NextResponse.json(
-        { error: "You don't have enough credits. Generating an influencer image costs 5 credits.", code: "INSUFFICIENT_CREDITS" },
-        { status: 402 }
-      );
-    }
-
-    const formData = await req.formData();
-    const mode = formData.get("mode") as string;
-    const prompt = (formData.get("prompt") as string)?.trim();
-
-    if (!prompt) {
-      return NextResponse.json({ error: "Prompt is required" }, { status: 400 });
-    }
-
-    const apiKey = process.env.POLLINATIONS_API_KEY;
-    const authHeaders: Record<string, string> = {};
-    if (apiKey) authHeaders["Authorization"] = `Bearer ${apiKey}`;
-
-    let dataUri: string;
-
-    // ── MODE 1: Text → Image ─────────────────────────────────────────────────
-    if (mode === "text2img") {
-      const url = new URL(`${GEN_API}/image/${encodeURIComponent(prompt)}`);
-      url.searchParams.set("model", "klein");
-      url.searchParams.set("width", "1024");
-      url.searchParams.set("height", "1024");
-      url.searchParams.set("nologo", "true");
-      if (apiKey) url.searchParams.set("key", apiKey);
-
-      const res = await withRetry(() =>
-        fetch(url.toString(), { signal: AbortSignal.timeout(120_000) })
-      );
-      if (!res.ok) {
-        const body = await res.text().catch(() => "");
-        const code = translateProviderStatus(res.status);
-        logProviderError({
-          route: "/api/influencer-generate (text2img)",
-          providerStatus: res.status,
-          providerBody: body,
-          model: "klein",
-          userId: user._id?.toString(),
-          durationMs: Date.now() - t0,
-        });
-        const err = safeError(code);
-        return NextResponse.json(err.json, { status: err.status });
-      }
-      dataUri = await toDataURI(res);
-    }
-
-    // ── MODE 2: Image Editing ────────────────────────────────────────────────
-    else if (mode === "edit") {
-      const imageFile = formData.get("image") as File | null;
-      if (!imageFile) {
-        return NextResponse.json({ error: "Source image required for edit mode" }, { status: 400 });
-      }
-      const form = new FormData();
-      form.append("model", "klein");
-      form.append("prompt", prompt);
-      form.append("image", imageFile, imageFile.name);
-
-      const res = await withRetry(() =>
-        fetch(`${GEN_API}/v1/images/edits`, { method: "POST", headers: authHeaders, body: form, signal: AbortSignal.timeout(120_000) })
-      );
-      if (!res.ok) {
-        const body = await res.text().catch(() => "");
-        const code = translateProviderStatus(res.status);
-        logProviderError({
-          route: "/api/influencer-generate (edit)",
-          providerStatus: res.status,
-          providerBody: body,
-          model: "klein",
-          userId: user._id?.toString(),
-          durationMs: Date.now() - t0,
-        });
-        const err = safeError(code);
-        return NextResponse.json(err.json, { status: err.status });
-      }
-      const ct = res.headers.get("content-type") ?? "";
-      if (ct.includes("application/json")) {
-        const json = await res.json();
-        const b64: string | undefined = json?.data?.[0]?.b64_json;
-        const imgUrl: string | undefined = json?.data?.[0]?.url;
-        if (b64) dataUri = `data:image/png;base64,${b64}`;
-        else if (imgUrl) dataUri = imgUrl;
-        else {
-          logProviderError({ route: "/api/influencer-generate (edit)", providerBody: "No image in JSON response", model: "klein" });
-          const { json: errJson, status } = safeError("GENERATION_FAILED");
-          return NextResponse.json(errJson, { status });
-        }
-      } else {
-        dataUri = await toDataURI(res);
-      }
-    }
-
-    // ── MODE 3: Multi-Reference ───────────────────────────────────────────────
-    else if (mode === "multiref") {
-      const ref1 = formData.get("ref1") as File | null;
-      const ref2 = formData.get("ref2") as File | null;
-      if (!ref1) return NextResponse.json({ error: "At least one reference image required" }, { status: 400 });
-
-      const form = new FormData();
-      form.append("model", "klein");
-      form.append("prompt", prompt);
-      form.append("image", ref1, ref1.name);
-      if (ref2) form.append("image", ref2, ref2.name);
-
-      const res = await withRetry(() =>
-        fetch(`${GEN_API}/v1/images/edits`, { method: "POST", headers: authHeaders, body: form, signal: AbortSignal.timeout(120_000) })
-      );
-      if (!res.ok) {
-        const body = await res.text().catch(() => "");
-        const code = translateProviderStatus(res.status);
-        logProviderError({
-          route: "/api/influencer-generate (multiref)",
-          providerStatus: res.status,
-          providerBody: body,
-          model: "klein",
-          userId: user._id?.toString(),
-          durationMs: Date.now() - t0,
-        });
-        const err = safeError(code);
-        return NextResponse.json(err.json, { status: err.status });
-      }
-      const ct = res.headers.get("content-type") ?? "";
-      if (ct.includes("application/json")) {
-        const json = await res.json();
-        const b64: string | undefined = json?.data?.[0]?.b64_json;
-        const imgUrl: string | undefined = json?.data?.[0]?.url;
-        if (b64) dataUri = `data:image/png;base64,${b64}`;
-        else if (imgUrl) dataUri = imgUrl;
-        else {
-          logProviderError({ route: "/api/influencer-generate (multiref)", providerBody: "No image in JSON response", model: "klein" });
-          const { json: errJson, status } = safeError("GENERATION_FAILED");
-          return NextResponse.json(errJson, { status });
-        }
-      } else {
-        dataUri = await toDataURI(res);
-      }
-    } else {
-      return NextResponse.json({ error: "Invalid mode" }, { status: 400 });
-    }
-
-    const generationMs = Date.now() - t0;
-
-    // Upload to Cloudinary
-    const { url: cloudinaryUrl, publicId: cloudinaryPublicId } = await uploadToCloudinary(dataUri);
-
-    // Save to DB
-    await GalleryImage.create({
-      userEmail: session.user.email,
-      userName: session.user.name ?? undefined,
-      cloudinaryUrl,
-      cloudinaryPublicId,
-      prompt,
-      mode,
-      generationMs,
-    });
-
-    // Deduct 5 credits only after successful generation
-    await User.updateOne({ _id: user._id }, { $inc: { credits: -5 } });
-
-    return NextResponse.json({ image: cloudinaryUrl, mode, generationMs });
-  } catch (err: unknown) {
-    console.error("[influencer-generate] Unexpected error:", err instanceof Error ? err.message : err);
-    const { json, status } = safeError("GENERATION_FAILED", 500);
-    return NextResponse.json(json, { status });
+  const started = Date.now();
+  const session = await auth();
+  const email = session?.user?.email;
+  if (!email) return invalid("Authentication required", 401);
+  const form = await req.formData();
+  const mode = form.get("mode");
+  const text = form.get("prompt");
+  const avatarId = form.get("avatarId");
+  if (mode !== "text2img" && mode !== "edit" && mode !== "multiref") return invalid("Invalid mode");
+  if (typeof text !== "string" || !text.trim() || text.length > 3000) return invalid("Enter a scene of up to 3,000 characters.");
+  if (avatarId !== null && (mode !== "multiref" || typeof avatarId !== "string" || !avatarId.trim())) {
+    return invalid("Select an avatar in Multi-Reference mode.");
   }
+  const prompt = text.trim();
+  const workspace = form.get("studio") === "image";
+  const settings = workspace ? imageSettings(form) : null;
+  if (workspace && !settings) return invalid("Check your model and image settings.");
+  const cost = settings ? imageCost(settings.resolution) : 5;
+  const studio = form.get("studio") === "canvas";
+  const angles = form.getAll("angle");
+  if (angles.length && (!studio || angles.length > 2 || mode !== "multiref" || avatarId)) return invalid("Invalid angles.");
+  const source = form.get(mode === "edit" ? "image" : "ref1");
+  const extra = form.get("ref2");
+  if (mode !== "text2img" && !avatarId && !(source instanceof File)) return invalid("A reference image is required.");
+  if (avatarId && source) return invalid("Choose one primary identity.");
+  if (extra && !(extra instanceof File)) return invalid("Invalid second reference.");
+  if (!process.env.FAL_KEY || !process.env.CLOUDINARY_API_SECRET || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_CLOUD_NAME) {
+    return invalid("Image generation is temporarily unavailable.", 503);
+  }
+
+  const db = await connectDB();
+  const avatar = avatarId ? await UserAvatar.findOne({ userEmail: email, clientId: avatarId }).lean() : null;
+  if (avatarId && !avatar?.baseImage) return invalid("Saved avatar unavailable. Check your avatar and try again.", 404);
+  const lock = new Date(Date.now() + maxDuration * 1000);
+  const user = await User.findOneAndUpdate(
+    { email, credits: { $gte: cost }, $or: [{ influencerLock: null }, { influencerLock: { $lte: new Date() } }] },
+    { $set: { influencerLock: lock } }
+  );
+  if (!user) {
+    if (await User.exists({ email, credits: { $gte: cost } })) return invalid("An image is already generating.", 409);
+    return NextResponse.json({ error: "You need " + cost + " credits.", code: "INSUFFICIENT_CREDITS" }, { status: 402 });
+  }
+  const owner = { _id: user._id, influencerLock: lock };
+  try {
+    const refs = avatar ? [avatar.baseImage, ...(avatar.approvedViews ?? [])] : [];
+    const style = mode === "multiref" && extra instanceof File && form.get("ref2Role") === "style";
+    try {
+      if (mode !== "text2img" && source instanceof File) refs.push(await prepareUpload(source));
+      for (const angle of angles) {
+        if (!(angle instanceof File)) return invalid("Invalid reference");
+        refs.push(await prepareUpload(angle));
+      }
+      if (mode === "multiref" && extra instanceof File) refs.push(await prepareUpload(extra));
+    } catch {
+      return invalid("Use JPEG, PNG or WebP images up to 10 MB and 40 megapixels each.");
+    }
+    const { model, result } = settings
+      ? await createImage(settings, prompt, refs, Boolean(avatar))
+      : studio ? await studioImage(form, email, prompt, refs) : {
+      model: mode === "text2img" ? FAL_TEXT_MODEL_ID : FAL_MODEL_ID,
+      result: mode === "text2img" ? await generatePortrait(prompt) : await generateWithReferences({
+      prompt: mode === "edit" ? prompt : identityPrompt(prompt, refs.length - Number(style), style),
+      referenceUrls: await Promise.all(refs.map(ensurePublicReferenceUrl)),
+      aspectRatio: "1:1",
+      }),
+    };
+    const generationMs = Date.now() - started;
+    const image = await cloudinary.uploader.upload(result.imageUrls[0], {
+      folder: "eromify/influencer-gallery", resource_type: "image",
+    });
+    await db.connection.transaction(async transaction => {
+      const charge = await User.updateOne(
+        { ...owner, credits: { $gte: cost } },
+        { $inc: { credits: -cost }, $unset: { influencerLock: 1 } },
+        { session: transaction }
+      );
+      if (!charge.modifiedCount) throw new Error("Balance or lock changed");
+      await GalleryImage.create([{
+        userEmail: email, userName: session.user?.name ?? undefined, cloudinaryUrl: image.secure_url,
+        cloudinaryPublicId: image.public_id, prompt, mode, generationMs, model, avatarId: avatar?.clientId,
+      }], { session: transaction });
+    });
+    return NextResponse.json({ image: image.secure_url, mode, generationMs });
+  } catch (error) {
+    const status = error instanceof FalGenerationError ? error.status : undefined;
+    console.error("[influencer-generate] generation failed", status ?? "processing");
+    const failure = safeError(status === 429 ? "RATE_LIMITED" : "GENERATION_FAILED");
+    return NextResponse.json(failure.json, { status: failure.status });
+  } finally {
+    await User.updateOne(owner, { $unset: { influencerLock: 1 } }).catch(() => console.error("Generation lock cleanup failed"));
+  }
+}
+
+async function createImage(settings: NonNullable<ReturnType<typeof imageSettings>>, prompt: string, refs: string[], avatar: boolean) {
+  const nano = settings.model === "nano-banana-3";
+  const model = nano
+    ? (refs.length ? "google/nano-banana-3/edit" : "google/nano-banana-3")
+    : (refs.length ? "blackforestlabs/flux-3.1/edit-image" : "blackforestlabs/flux-3.1/text-to-image");
+  const result = await submitOnce(model, {
+    prompt: avatar ? identityPrompt(prompt, refs.length) : prompt,
+    ...(refs.length ? { image_urls: refs } : {}),
+    aspect_ratio: settings.ratio,
+    output_format: settings.format.toLowerCase(),
+    resolution: nano ? settings.resolution : settings.resolution.toLowerCase(),
+    ...(nano ? {
+      thinking_level: settings.level.toLowerCase(),
+      background: settings.background.toLowerCase(),
+      num_images: 1,
+      limit_generations: true,
+    } : {}),
+  });
+  return { model, result };
 }

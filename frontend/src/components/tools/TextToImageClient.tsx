@@ -67,10 +67,12 @@ function ResultCard({ image }: { image: Result }) {
 }
 
 export default function TextToImageClient() {
+  const params = useSearchParams();
+  const requestedModel = MODELS.find(model => model.id === params.get("model"));
   const [prompt, setPrompt] = useState("");
   const [negative, setNegative] = useState("");
   const [showNegative, setShowNegative] = useState(false);
-  const [model, setModel] = useState("gpt-image-2");
+  const [model, setModel] = useState(requestedModel?.id ?? "gpt-image-2");
   const [ratio, setRatio] = useState<Ratio>("1:1");
   const [tab, setTab] = useState<"library" | "task">("library");
   const [filter, setFilter] = useState("All");
@@ -82,7 +84,6 @@ export default function TextToImageClient() {
   const input = useRef<HTMLTextAreaElement>(null);
   const { status } = useSession();
   const router = useRouter();
-  const params = useSearchParams();
   const selected = MODELS.find(m => m.id === model) ?? MODELS[0];
 
   useEffect(() => {

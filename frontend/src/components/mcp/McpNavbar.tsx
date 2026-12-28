@@ -5,14 +5,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
-import { Building2, Check, Languages, LogOut, Menu, Search, Tag, UserRound, X, Zap } from "lucide-react";
+import { Building2, Check, ChevronDown, Languages, LogOut, Menu, Search, Tag, UserRound, X, Zap } from "lucide-react";
+import { ImageNavPanel } from "./ImageNavPanel";
 import { McpNavDropdown } from "./McpNavDropdown";
 import styles from "./McpNavbar.module.css";
 
 const motion = "/tools/creator/motion-control";
 const enterprise = "/pricing#plan-btn-premium";
 const primary = [
-  ["Home", "/"], ["Image", "/ai-image-studio"], ["Video", "/tools/creator/kling-video"],
+  ["Home", "/"], ["Image", "/ai/image?model=nano-banana-3"], ["Video", "/tools/creator/kling-video"],
   ["Audio", ""], ["MCP", "/mcp"], ["Agentic", ""], ["Studios", "/eros"],
   ["Community", "/explore"], ["Contests", ""], ["Arena", ""], ["Learn", "/guides"],
 ];
@@ -72,7 +73,8 @@ export function McpNavbar() {
     }
     function keydown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        headerRef.current?.querySelector<HTMLElement>('[aria-expanded="true"]')?.focus();
+        const expanded = headerRef.current?.querySelectorAll<HTMLElement>('[aria-expanded="true"]');
+        Array.from(expanded ?? []).find(trigger => trigger.getClientRects().length)?.focus();
         close();
       } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
@@ -106,6 +108,30 @@ export function McpNavbar() {
       </Link>
       <nav aria-label="Primary" className={styles.primary}>
         {primary.map(([label, href]) => {
+          if (label === "Image") {
+            return (
+              <div key={label} className={`${styles.item} ${styles.imageItem}`}
+                onPointerEnter={e => { if (e.pointerType === "mouse") setPanel("Image"); }}
+                onPointerLeave={e => { if (e.pointerType === "mouse" && panel === "Image") close(); }}
+                onBlur={e => { if (panel === "Image" && !e.currentTarget.contains(e.relatedTarget)) close(); }}>
+                <Link href={href} onClick={close} aria-current={pathname === "/ai/image" ? "page" : undefined}
+                  aria-expanded={panel === "Image"} aria-controls="image-navigation"
+                  onKeyDown={e => {
+                    if (e.key !== "ArrowDown") return;
+                    e.preventDefault();
+                    setPanel("Image");
+                    requestAnimationFrame(() => headerRef.current?.querySelector<HTMLAnchorElement>("#image-navigation a")?.focus());
+                  }}>
+                  {label}
+                </Link>
+                <button type="button" aria-label="Image tools" aria-expanded={panel === "Image"}
+                  aria-controls="image-navigation" onClick={() => toggle("Image")}>
+                  <ChevronDown size={14} />
+                </button>
+                <ImageNavPanel open={panel === "Image"} onNavigate={close} />
+              </div>
+            );
+          }
           const dropdown = label === "MCP" || label === "Video";
           return (
             <div key={label} className={styles.item}

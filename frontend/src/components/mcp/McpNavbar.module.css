@@ -108,10 +108,16 @@
 }
 @media (max-width: 799px) {
   .header { height: 48px; font-size: 13px; }
-  .primary, .actions .language, .actions .balance { display: none; }
+  .primary, .header > button[aria-label="Search"], .actions .language, .actions .balance { display: none; }
   .actions .mobile { display: inline-flex; }
   .actions { gap: 5px; }
 }
 @media (max-width: 379px) {
   .actions .price { display: none; }
+}
+
+.item.imageItem > button { display: none; }
+@media (any-pointer: coarse), (hover: none) {
+  .item.imageItem > a { padding-right: 3px; }
+  .item.imageItem > button { display: inline-flex; min-width: 24px; padding-inline: 3px; }
 }

@@ -7,12 +7,14 @@ export interface IUserAvatar {
   name: string;            // display name e.g. "Ava"
   username: string;        // @tag e.g. "@ava"
   baseImage: string;       // Cloudinary URL of the reference photo
+  approvedViews?: string[];
   createdAt?: Date;
   updatedAt?: Date;
 }
 
 const UserAvatarSchema = new Schema<IUserAvatar>(
   {
+    approvedViews: { type: [String], default: [] },
     userEmail: { type: String, required: true, index: true },
     clientId:  { type: String, required: true },
     name:      { type: String, required: true },

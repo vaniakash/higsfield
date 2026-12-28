@@ -21,6 +21,7 @@ export interface IUser {
   emailVerified?: Date | null;
   image?: string;
   password?: string | null;
+  isAdmin?: boolean;
   isPro?: boolean;
   proExpiresAt?: Date | null;
   credits?: number;
@@ -28,6 +29,7 @@ export interface IUser {
   mcpAccess?: boolean;             // true only for Professional Pack (₹499/mega) & Enterprise Pack (₹1999/premium)
   motionControlAccess?: boolean;   // true only for Enterprise Pack (₹3999/premium)
   mcpApiKeys?: IMcpApiKey[];
+  influencerLock?: Date;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -44,11 +46,13 @@ const McpApiKeySchema = new Schema<IMcpApiKey>(
 
 const UserSchema = new Schema<IUser>(
   {
+    influencerLock: Date,
     name:          { type: String },
     email:         { type: String, required: true, unique: true },
     emailVerified: { type: Date, default: null },
     image:         { type: String },
     password:      { type: String, default: null },
+    isAdmin:       { type: Boolean, default: false },
     isPro:         { type: Boolean, default: false },
     proExpiresAt:  { type: Date, default: null },
     credits:       { type: Number, default: 0 },

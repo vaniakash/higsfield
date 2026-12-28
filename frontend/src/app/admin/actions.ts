@@ -11,6 +11,8 @@ const SUBSCRIPTION_PLANS: Record<
   premium: { planName: "Enterprise Pack",     credits: 30000, videoAccess: true,  mcpAccess: true  },
 };
 
+import { auth, signOut } from "@/auth";
+import { isAccountAdmin } from "@/lib/account-admin";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -46,6 +48,7 @@ export async function loginAdmin(formData: FormData) {
 export async function logoutAdmin() {
   const cookieStore = await cookies();
   cookieStore.delete("admin_session");
+  if (await isAccountAdmin((await auth())?.user)) await signOut({ redirect: false });
   redirect("/admin/login");
 }
 

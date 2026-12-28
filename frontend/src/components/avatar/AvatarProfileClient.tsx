@@ -3,16 +3,14 @@
 import { useAvatarStore } from "@/lib/store/avatarStore";
 import { ChevronLeft, Wand2, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
 export function AvatarProfileClient({ id }: { id: string }) {
   const router = useRouter();
   const { avatars } = useAvatarStore();
-  const [hydrated, setHydrated] = useState(false);
-
-  useEffect(() => { setHydrated(true); }, []);
+  const hydrated = useSyncExternalStore(useAvatarStore.persist.onFinishHydration, useAvatarStore.persist.hasHydrated, () => false);
 
   if (!hydrated) {
     return (
@@ -34,9 +32,7 @@ export function AvatarProfileClient({ id }: { id: string }) {
   }
 
   const tag = avatar.username?.startsWith('@') ? avatar.username : `@${avatar.name.toLowerCase()}`;
-  const createLink = avatar.baseImage
-    ? `/tools/creator/ai-influencer?avatarId=${avatar.id}&ref=${encodeURIComponent(avatar.baseImage)}`
-    : `/tools/creator/ai-influencer?avatarId=${avatar.id}`;
+  const createLink = `/tools/creator/ai-influencer?avatarId=${encodeURIComponent(avatar.id)}`;
 
   return (
     <div className="flex flex-col min-h-full bg-[#0a0a0f]">

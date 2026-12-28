@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { connectDB } from "@/lib/db";
+import { UserAvatar } from "@/models/UserAvatar";
 import { GalleryImage } from "@/models/GalleryImage";
 
 export async function GET(req: NextRequest) {
@@ -45,6 +46,10 @@ export async function DELETE(req: NextRequest) {
     if (!id) return NextResponse.json({ error: "Image ID required" }, { status: 400 });
 
     await connectDB();
+    const photo = await GalleryImage.findOne({ _id: id, userEmail: session.user.email }).lean();
+    if (photo && await UserAvatar.exists({ userEmail: session.user.email, approvedViews: photo.cloudinaryUrl })) {
+      return NextResponse.json({ error: "Remove the approved view before deleting this photo." }, { status: 409 });
+    }
     await GalleryImage.deleteOne({ _id: id, userEmail: session.user.email });
 
     return NextResponse.json({ ok: true });

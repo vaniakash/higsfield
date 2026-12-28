@@ -45,3 +45,6 @@ PROJECT_CREDENTIALS.md
 *.m4v
 *.avi
 *.mkv
+
+# Local Atlas credentials
+/frontend/atlas-credentials.env

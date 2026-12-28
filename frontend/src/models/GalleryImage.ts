@@ -10,12 +10,14 @@ export interface IGalleryImage {
   mode: string;
   model?: string;
   generationMs?: number;
+  avatarId?: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
 
 const GalleryImageSchema = new Schema<IGalleryImage>(
   {
+    avatarId: String,
     userEmail: { type: String, required: true, index: true },
     userName: { type: String },
     cloudinaryUrl: { type: String, required: true },

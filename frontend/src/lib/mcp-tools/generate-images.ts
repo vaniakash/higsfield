@@ -24,6 +24,7 @@ import { GalleryImage } from "@/models/GalleryImage";
 import {
   FAL_MODEL_ID,
   ensurePublicReferenceUrl,
+  identityPrompt,
   generateWithReferences,
   type AspectRatio,
 } from "@/lib/fal-avatar-gen";
@@ -94,14 +95,6 @@ export const generateImagesDefinition: McpToolDefinition = {
 };
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-
-function buildAvatarScenePrompt(avatarName: string, scene: string): string {
-  return (
-    `Image 1 is the reference person (${avatarName}). ` +
-    `Create a photorealistic photo of the exact same person from Image 1 in the following scene: ${scene.trim()}. ` +
-    "Keep her face, facial structure, skin tone, and identity identical to Image 1."
-  );
-}
 
 async function mirrorToCloudinaryAndGallery(params: {
   falUrl: string;
@@ -257,9 +250,9 @@ export async function executeGenerateImages(
   }
 
   // ── 2. Ensure publicly reachable reference URL ───────────────────────────
-  let referenceUrl: string;
+  let referenceUrls: string[];
   try {
-    referenceUrl = await ensurePublicReferenceUrl(avatar.baseImage);
+    referenceUrls = await Promise.all([avatar.baseImage, ...(avatar.approvedViews ?? [])].map(ensurePublicReferenceUrl));
   } catch (err) {
     return {
       isError: true,
@@ -305,12 +298,11 @@ export async function executeGenerateImages(
   const results = await Promise.allSettled(
     targetScenes.map(async (scene, idx) => {
       const t0 = Date.now();
-      const prompt = buildAvatarScenePrompt(avatar.name, scene);
+      const prompt = identityPrompt(scene, referenceUrls.length);
       const gen = await generateWithReferences({
         prompt,
-        referenceUrls: [referenceUrl],
+        referenceUrls,
         aspectRatio,
-        source: `mcp:generate_images[${idx}]`,
       });
 
       const finalUrl = await mirrorToCloudinaryAndGallery({
@@ -383,7 +375,7 @@ export async function executeGenerateImages(
           avatar: {
             id: avatar._id.toString(),
             name: avatar.name,
-            reference_url: referenceUrl,
+            reference_url: referenceUrls[0],
           },
           model: FAL_MODEL_ID,
           aspect_ratio: aspectRatio,
