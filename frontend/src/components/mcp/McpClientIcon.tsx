@@ -39,7 +39,7 @@ export function getMcpBrandAccent(id: McpClientId): string {
   const palette: Record<McpClientId, string> = {
     claude: "text-[#f29b75] bg-[#f29b75]/12 border-[#f29b75]/25",
     chatgpt: "text-[#9be7c4] bg-[#9be7c4]/10 border-[#9be7c4]/20",
-    "claude-code": "text-[#d1fe17] bg-[#d1fe17]/10 border-[#d1fe17]/25",
+    "claude-code": "text-[#c08aff] bg-[#c08aff]/10 border-[#c08aff]/25",
     "claude-duet": "text-[#c4b5fd] bg-[#c4b5fd]/10 border-[#c4b5fd]/22",
     cli: "text-[#f4f4f5] bg-white/8 border-white/15",
     other: "text-[#93c5fd] bg-[#93c5fd]/10 border-[#93c5fd]/22",

@@ -225,8 +225,6 @@
 .home .models div,.home .models span {color:#bbb7c2}
 .home .models img {filter:grayscale(1) brightness(0) invert(1)}
 .home .models,.home .faq details {border-color:#ffffff21}
-.home .integration {background:#17141e}
-.home .integration .primary {background:#8042df}
 @media(max-width:1000px) {
   .rail button {flex-basis:48vw}
   .discovery {grid-template-columns:1fr;margin-top:30px}
@@ -264,19 +262,13 @@
 .sectionTitle a:hover, .faq a:hover { text-decoration: underline; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 46px clamp(18px, 1.9vw, 32px); }
 .tool > div { position: relative; aspect-ratio: 1.13; border-radius: 19px; overflow: hidden; background: #f2eff6; }
-.tool img, .example img { object-fit: cover; transition: transform .55s; }
+.tool img { object-fit: cover; transition: transform .55s; }
 .tool h3 { margin-top: 20px; font-size: clamp(20px, 1.8vw, 28px); font-weight: 600; letter-spacing: -.045em; line-height: 1.2; }
-.tool p, .integration p, .faq p { color: var(--gray); line-height: 1.6; text-wrap: pretty; }
+.tool p, .faq p { color: var(--gray); line-height: 1.6; text-wrap: pretty; }
 .tool p { margin-top: 9px; font-size: 15px; max-width: 95%; }
 .tool span { color: var(--accent); white-space: nowrap; }
 .tool:hover img { transform: scale(1.05); }
 .tool:hover h3 { color: var(--accent); }
-.integration { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: 26px; background: #f5f3fa; }
-.integration > div:first-child { padding: clamp(36px, 4.5vw, 80px); }
-.integration h2 { margin-top: 24px; }
-.integration p { margin: 18px 0 32px; max-width: 450px; }
-.example { position: relative; display: flex; align-items: end; justify-content: center; padding: 7%; min-height: 300px; }
-.example span { position: relative; padding: 13px 19px; color: white; border: 1px solid #ffffff47; background: #161a328f; backdrop-filter: blur(20px); font-size: 14px; text-align: center; border-radius: 14px; }
 .faq { display: grid; grid-template-columns: 2fr 3fr; gap: 34px; padding: clamp(68px, 8vw, 145px) 0; }
 .faq a { margin-top: 24px; }
 .faq details { border-bottom: 1px solid #e2dfe9; }
@@ -332,7 +324,6 @@
   .models { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-around; gap: 22px 6px; padding-block: 32px; }
   .models span { display: block; font-size: 13px; }
   .models div, .models .gemini { font-size: clamp(15px, 3.8vw, 20px); gap: 4px; }
-  .integration { grid-template-columns: 1fr; }
   .sectionTitle { align-items: start; flex-direction: column; gap: 14px; }
   .tool > div { border-radius: 15px; }
   .outro { text-align: center; flex-direction: column; }
@@ -341,8 +332,6 @@
 @media (max-width: 640px) {
   .grid { grid-template-columns: 1fr; gap: 34px; }
   .tool h3 { font-size: 23px; margin-top: 17px; }
-  .integration > div:first-child { padding: 30px 24px; }
-  .integration h2 { font-size: 33px; }
 }
 @media (max-width: 390px) {
 

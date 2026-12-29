@@ -448,12 +448,12 @@ function CopyButton({
       type="button"
       onClick={handleCopy}
       aria-live="polite"
-      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/12 bg-white/[0.06] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-[#d1fe17]/40 hover:bg-white/[0.1] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1fe17] ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/12 bg-white/[0.06] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-[var(--mcp-accent)]/40 hover:bg-white/[0.1] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mcp-accent)] ${className}`}
     >
       {copied ? (
         <>
-          <Check className="h-3.5 w-3.5 text-[#d1fe17]" />
-          <span className="text-[#d1fe17]">{copiedLabel}</span>
+          <Check className="h-3.5 w-3.5 text-[color:var(--mcp-accent)]" />
+          <span className="text-[color:var(--mcp-accent)]">{copiedLabel}</span>
         </>
       ) : (
         <>
@@ -522,15 +522,15 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
         {/* ── HERO ── */}
         <section className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#d1fe17]/25 bg-[#d1fe17]/[0.08] px-3 py-1 text-[11px] font-semibold tracking-[0.12em] text-[#d1fe17] uppercase">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#d1fe17] shadow-[0_0_8px_#d1fe17]" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--mcp-accent)]/25 bg-[var(--mcp-accent)]/[0.08] px-3 py-1 text-[11px] font-semibold tracking-[0.12em] text-[color:var(--mcp-accent)] uppercase">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--mcp-accent)] shadow-[0_0_8px_var(--mcp-accent)]" />
               Model Context Protocol · Streamable HTTP
             </div>
 
             <h1 className="mt-6 text-[clamp(2.65rem,5.4vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.048em] text-white">
               Your AI studio,
               <br />
-              inside <span className="text-[#d1fe17]">every agent.</span>
+              inside <span className="text-[color:var(--mcp-accent)]">every agent.</span>
             </h1>
 
             <p className="mt-5 max-w-[56ch] text-[15.5px] leading-relaxed text-zinc-400 sm:text-[17px]">
@@ -559,7 +559,7 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
                     href="/mcp-keys"
                     className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs font-medium text-zinc-200 transition-colors hover:border-white/25 hover:text-white"
                   >
-                    <KeyRound className="h-3.5 w-3.5 text-[#d1fe17]" />
+                    <KeyRound className="h-3.5 w-3.5 text-[color:var(--mcp-accent)]" />
                     Keys
                   </Link>
                 </div>
@@ -571,7 +571,7 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
               <button
                 type="button"
                 onClick={() => scrollToSetup("claude")}
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-[#d1fe17] px-5 text-sm font-semibold text-[#0a0a0a] transition-all hover:bg-[#dcff46] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1fe17]"
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--mcp-accent)] px-5 text-sm font-semibold text-[#19092a] transition-all hover:bg-[var(--mcp-accent-hover)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mcp-accent)]"
               >
                 <Zap className="h-4 w-4 stroke-[2.2]" />
                 Connect in Claude
@@ -612,7 +612,7 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
           {/* Right: Live synced client preview card */}
           <div className="relative">
             <div
-              className="pointer-events-none absolute -inset-4 rounded-[32px] bg-[radial-gradient(circle_at_50%_40%,rgba(209,254,23,0.12),transparent_65%)] blur-2xl"
+              className="pointer-events-none absolute -inset-4 rounded-[32px] bg-[radial-gradient(circle_at_50%_40%,rgba(192,138,255,0.12),transparent_65%)] blur-2xl"
               aria-hidden="true"
             />
             <div className="relative overflow-hidden rounded-[24px] border border-white/12 bg-[#0c0e11] shadow-[0_32px_90px_rgba(0,0,0,0.68)]">
@@ -628,8 +628,8 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
                     {selectedSummary.previewWindowTitle}
                   </span>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#d1fe17]/30 bg-[#d1fe17]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#d1fe17]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#d1fe17]" />
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--mcp-accent)]/30 bg-[var(--mcp-accent)]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[color:var(--mcp-accent)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--mcp-accent)]" />
                   {selectedSummary.previewBadge}
                 </span>
               </div>
@@ -645,7 +645,7 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
                       onClick={() => selectClient(client.id)}
                       className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
                         isSelected
-                          ? "bg-white/12 text-white"
+                          ? "bg-[var(--mcp-accent)]/15 text-[color:var(--mcp-accent)]"
                           : "text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-300"
                       }`}
                     >
@@ -672,7 +672,7 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
                     return (
                       <div
                         key={idx}
-                        className="overflow-x-auto rounded-xl border border-white/10 bg-[#060709] p-3 font-mono text-[11.5px] leading-relaxed text-[#d1fe17]"
+                        className="overflow-x-auto rounded-xl border border-white/10 bg-[#060709] p-3 font-mono text-[11.5px] leading-relaxed text-[color:var(--mcp-accent)]"
                       >
                         <span className="mr-2 select-none text-zinc-500">$</span>
                         {msg.text.replaceAll("<origin>", new URL(endpoint).origin)}
@@ -683,10 +683,10 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
                     return (
                       <div
                         key={idx}
-                        className="rounded-xl border border-[#d1fe17]/20 bg-[#d1fe17]/[0.05] px-3.5 py-2.5"
+                        className="rounded-xl border border-[var(--mcp-accent)]/20 bg-[var(--mcp-accent)]/[0.05] px-3.5 py-2.5"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#d1fe17]">
+                          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[color:var(--mcp-accent)]">
                             <Sparkles className="h-3 w-3" />
                             {msg.label}
                           </span>
@@ -736,7 +736,7 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
         <section id="setup" className="mt-20 scroll-mt-24 sm:mt-28">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-[11px] font-semibold tracking-[0.14em] text-[#d1fe17] uppercase">
+              <p className="text-[11px] font-semibold tracking-[0.14em] text-[color:var(--mcp-accent)] uppercase">
                 Setup Guides
               </p>
               <h2 className="mt-2 text-3xl font-bold tracking-[-0.04em] text-white sm:text-4xl">
@@ -749,7 +749,7 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
             </div>
             <Link
               href="/mcp-keys"
-              className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-[#d1fe17] hover:underline"
+              className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-[color:var(--mcp-accent)] hover:underline"
             >
               Manage keys &amp; OAuth credentials
               <ArrowUpRight className="h-4 w-4" />
@@ -778,16 +778,16 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => selectClient(client.id)}
                   onKeyDown={(event) => handleTabKeyDown(event, idx)}
-                  className={`${styles.tabItem} inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-[13.5px] font-medium transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1fe17] ${
+                  className={`${styles.tabItem} inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-[13.5px] font-medium transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mcp-accent)] ${
                     isSelected
-                      ? "bg-[#d1fe17] font-semibold text-[#0a0a0a] shadow-[0_6px_24px_rgba(209,254,23,0.18)]"
+                      ? "bg-[var(--mcp-accent)] font-semibold text-[#19092a] shadow-[0_6px_24px_rgba(192,138,255,0.18)]"
                       : "text-zinc-400 hover:bg-white/[0.06] hover:text-white"
                   }`}
                 >
                   <McpClientIcon id={client.id} className="h-4 w-4" />
                   <span>{client.label}</span>
                   {client.id === "claude" && !isSelected && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#d1fe17]" aria-hidden="true" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--mcp-accent)]" aria-hidden="true" />
                   )}
                 </button>
               );
@@ -831,7 +831,7 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
                       key={step.title}
                       className="flex gap-3.5 rounded-2xl border border-white/[0.06] bg-white/[0.025] p-4"
                     >
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#d1fe17]/35 bg-[#d1fe17]/10 font-mono text-xs font-semibold text-[#d1fe17]">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--mcp-accent)]/35 bg-[var(--mcp-accent)]/10 font-mono text-xs font-semibold text-[color:var(--mcp-accent)]">
                         0{i + 1}
                       </span>
                       <div className="min-w-0 flex-1">
@@ -858,7 +858,7 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
               </div>
 
               <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-xs leading-relaxed text-zinc-400">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#d1fe17]" />
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--mcp-accent)]" />
                 <span>{selectedGuide.callout}</span>
               </div>
             </div>
@@ -931,7 +931,7 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
               <div className="flex flex-wrap gap-3">
                 <Link
                   href="/mcp-keys"
-                  className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-[#d1fe17] px-4 text-sm font-semibold text-[#0a0a0a] transition-colors hover:bg-[#dcff46]"
+                  className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--mcp-accent)] px-4 text-sm font-semibold text-[#19092a] transition-colors hover:bg-[var(--mcp-accent-hover)]"
                 >
                   <KeyRound className="h-4 w-4" />
                   Open /mcp-keys
@@ -950,7 +950,7 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
 
         {/* ── TOOLS GRID ── */}
         <section id="tools" className="mt-20 scroll-mt-24 sm:mt-28">
-          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#d1fe17] uppercase">
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-[color:var(--mcp-accent)] uppercase">
             Exposed Toolkit
           </p>
           <div className="mt-2 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -974,7 +974,7 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
                     <span className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-[10.5px] font-medium text-zinc-300">
                       {tool.category}
                     </span>
-                    <span className="font-mono text-[11px] font-semibold text-[#d1fe17]">
+                    <span className="font-mono text-[11px] font-semibold text-[color:var(--mcp-accent)]">
                       {tool.cost}
                     </span>
                   </div>
@@ -992,9 +992,9 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
             ))}
 
             {/* 6th bento card: Auth & Guardrails */}
-            <div className="flex flex-col justify-between rounded-2xl border border-[#d1fe17]/30 bg-[linear-gradient(150deg,rgba(209,254,23,0.11)_0%,rgba(13,15,18,0.95)_62%)] p-5">
+            <div className="flex flex-col justify-between rounded-2xl border border-[var(--mcp-accent)]/30 bg-[linear-gradient(150deg,rgba(192,138,255,0.11)_0%,rgba(13,15,18,0.95)_62%)] p-5">
               <div>
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#d1fe17] text-[#0a0a0a]">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--mcp-accent)] text-[#19092a]">
                   <ShieldCheck className="h-5 w-5" />
                 </span>
                 <h3 className="mt-4 text-lg font-bold tracking-[-0.02em] text-white">
@@ -1007,7 +1007,7 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
               </div>
               <Link
                 href="/mcp-keys"
-                className="mt-5 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[#d1fe17] hover:underline"
+                className="mt-5 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[color:var(--mcp-accent)] hover:underline"
               >
                 Manage API keys
                 <ArrowUpRight className="h-4 w-4" />
@@ -1045,7 +1045,7 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
 
         {/* ── PROMPT EXAMPLES ── */}
         <section className="mt-20 sm:mt-28">
-          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#d1fe17] uppercase">
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-[color:var(--mcp-accent)] uppercase">
             Example Workflows
           </p>
           <h2 className="mt-2 text-3xl font-bold tracking-[-0.04em] text-white sm:text-4xl">
@@ -1088,7 +1088,7 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
         {/* ── PROTOCOL CHOICE ── */}
         <section className="mt-20 grid gap-4 md:grid-cols-3 sm:mt-24">
           <div className="rounded-2xl border border-white/[0.08] bg-[#0d0f12] p-5">
-            <span className="text-[11px] font-semibold tracking-[0.12em] text-[#d1fe17] uppercase">
+            <span className="text-[11px] font-semibold tracking-[0.12em] text-[color:var(--mcp-accent)] uppercase">
               OAuth Connector
             </span>
             <h3 className="mt-2 text-base font-semibold text-white">Claude &amp; Claude Duet</h3>
@@ -1124,7 +1124,7 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
         {/* ── FAQ ── */}
         <section id="faq" className="mt-20 grid gap-10 scroll-mt-24 lg:grid-cols-[0.85fr_1.15fr] sm:mt-28">
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.14em] text-[#d1fe17] uppercase">
+            <p className="text-[11px] font-semibold tracking-[0.14em] text-[color:var(--mcp-accent)] uppercase">
               FAQ
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-[-0.04em] text-white sm:text-4xl">
@@ -1132,11 +1132,11 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
             </h2>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-zinc-400">
               Need help setting up OAuth credentials or troubleshooting a key? Visit{" "}
-              <Link href="/mcp-keys" className="text-[#d1fe17] hover:underline">
+              <Link href="/mcp-keys" className="text-[color:var(--mcp-accent)] hover:underline">
                 /mcp-keys
               </Link>{" "}
               or the{" "}
-              <Link href="/help" className="text-white underline underline-offset-4 hover:text-[#d1fe17]">
+              <Link href="/help" className="text-white underline underline-offset-4 hover:text-[color:var(--mcp-accent)]">
                 help center
               </Link>
               .
@@ -1146,7 +1146,7 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
           <div className="divide-y divide-white/[0.09] border-y border-white/[0.09]">
             {MCP_FAQS.map((faq) => (
               <details key={faq.question} className={styles.faqItem}>
-                <summary className="flex items-center justify-between gap-4 py-5 text-left text-[15.5px] font-medium text-white transition-colors hover:text-[#d1fe17]">
+                <summary className="flex items-center justify-between gap-4 py-5 text-left text-[15.5px] font-medium text-white transition-colors hover:text-[color:var(--mcp-accent)]">
                   <span>{faq.question}</span>
                   <Plus className={`${styles.faqPlus} h-4 w-4 shrink-0 text-zinc-400`} />
                 </summary>
@@ -1157,7 +1157,7 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
         </section>
 
         {/* ── BOTTOM CTA ── */}
-        <section className="mt-20 overflow-hidden rounded-[28px] border border-[#d1fe17]/25 bg-[radial-gradient(80%_120%_at_50%_0%,rgba(209,254,23,0.14),rgba(12,14,17,0.96)_62%)] px-6 py-14 text-center sm:mt-24 sm:px-10 sm:py-16">
+        <section className="mt-20 overflow-hidden rounded-[28px] border border-[var(--mcp-accent)]/25 bg-[radial-gradient(80%_120%_at_50%_0%,rgba(192,138,255,0.14),rgba(12,14,17,0.96)_62%)] px-6 py-14 text-center sm:mt-24 sm:px-10 sm:py-16">
           <h2 className="mx-auto max-w-xl text-3xl font-bold tracking-[-0.04em] text-white sm:text-5xl">
             Bring Higsfield into your workflow.
           </h2>
@@ -1168,7 +1168,7 @@ export function McpLandingClient({ initialClient = "claude" }: { initialClient?:
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/mcp-keys"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#d1fe17] px-6 text-sm font-semibold text-[#0a0a0a] transition-all hover:bg-[#dcff46]"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--mcp-accent)] px-6 text-sm font-semibold text-[#19092a] transition-all hover:bg-[var(--mcp-accent-hover)]"
             >
               <KeyRound className="h-4 w-4" />
               Get MCP API Key

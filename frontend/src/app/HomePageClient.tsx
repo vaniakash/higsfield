@@ -10,6 +10,7 @@ import { useAnalytics } from "@/lib/useAnalytics";
 import { McpNavbar } from "@/components/mcp/McpNavbar";
 import { HomeHero, ModelBar } from "./HomeHero";
 import { Countdown, WinterAnimation } from "./pricing/NewYearBanner";
+import McpShowcase from "./McpShowcase";
 import styles from "./home.module.css";
 
 const tools = [
@@ -158,6 +159,7 @@ export default function HomePage() {
             ))}
           </div>
         </section>
+        <McpShowcase />
         <div className={styles.content}>
           <section className={styles.tools} id="tools">
             <div className={styles.sectionTitle}>
@@ -178,24 +180,6 @@ export default function HomePage() {
                   </Link>
                 );
               })}
-            </div>
-          </section>
-
-          <section className={styles.integration}>
-            <div>
-              <Image src="/claude-color.webp" alt="" width={48} height={48} />
-              <h2>Create inside Claude</h2>
-              <p>Connect Higsfield to Claude with MCP. Describe a scene in chat and get images or video back in the same conversation.</p>
-              <div className="flex flex-wrap items-center gap-6">
-                <Link href={plan?.isPro ? "/mcp-keys" : "/pricing"} className={styles.primary}>
-                  Connect Claude <ArrowRight size={17} />
-                </Link>
-                <Link href="/mcp" className="text-sm font-semibold hover:underline">How it works</Link>
-              </div>
-            </div>
-            <div className={styles.example} aria-hidden="true">
-              <Image src="/image3.webp" alt="" fill sizes="(max-width: 760px) 90vw, 45vw" />
-              <span>“A musician playing piano under a sea of blue lights”</span>
             </div>
           </section>
 
